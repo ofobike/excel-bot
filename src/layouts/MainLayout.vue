@@ -31,6 +31,21 @@
 
       <nav class="sidebar-nav">
         <div class="nav-section">
+          <router-link to="/portal" class="nav-item portal-nav-item" title="返回入口页">
+            <div class="nav-indicator"></div>
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            <transition name="fade"><span v-if="!isSidebarCollapsed" class="nav-label">返回入口页</span></transition>
+          </router-link>
+        </div>
+
+        <div class="nav-divider"></div>
+
+        <div class="nav-section">
           <transition name="fade"><span v-if="!isSidebarCollapsed" class="nav-section-title">导出功能</span></transition>
           <router-link v-for="item in exportLinks" :key="item.to" :to="item.to" class="nav-item" active-class="active">
             <div class="nav-indicator"></div>
@@ -66,8 +81,19 @@
     <main class="main-content">
       <header class="top-bar" :class="{ scrolled: isScrolled }">
         <div class="top-bar-content">
-          <div class="breadcrumb">
-            <span class="current-page">{{ currentPageTitle }}</span>
+          <div class="top-bar-left">
+            <router-link to="/portal" class="portal-back-btn" title="返回入口页">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+              </svg>
+              <span class="portal-back-label">返回入口</span>
+            </router-link>
+            <div class="breadcrumb">
+              <span class="current-page">{{ currentPageTitle }}</span>
+            </div>
           </div>
           <div class="user-area">
             <div class="user-avatar">
@@ -193,12 +219,22 @@ onBeforeUnmount(() => {
 .nav-item:hover .nav-icon { color: #636366; }
 .nav-item.active .nav-icon { color: #007AFF; }
 .nav-label { white-space: nowrap; }
+.portal-nav-item { color: #007AFF; }
+.portal-nav-item .nav-icon { color: #007AFF; }
+.portal-nav-item:hover { background: rgba(0, 122, 255, 0.08); color: #007AFF; }
+.portal-nav-item:hover .nav-icon { color: #007AFF; }
 .main-content { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .top-bar { background: rgba(255, 255, 255, 0.85); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid transparent; position: sticky; top: 0; z-index: 50; transition: all 0.3s ease; }
 .top-bar.scrolled { border-bottom-color: rgba(0, 0, 0, 0.08); box-shadow: 0 1px 12px rgba(0, 0, 0, 0.06); }
-.top-bar-content { display: flex; justify-content: space-between; align-items: center; padding: 16px 28px; }
-.breadcrumb { display: flex; align-items: center; }
-.current-page { font-size: 18px; font-weight: 700; color: #1C1C1E; letter-spacing: -0.4px; }
+.top-bar-content { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 28px; }
+.top-bar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.portal-back-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.05); color: #3A3A3C; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; flex-shrink: 0; transition: all 0.2s ease; }
+.portal-back-btn svg { width: 15px; height: 15px; color: #8E8E93; transition: color 0.2s ease; }
+.portal-back-btn:hover { background: rgba(0, 122, 255, 0.08); color: #007AFF; }
+.portal-back-btn:hover svg { color: #007AFF; }
+.portal-back-btn:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.3); }
+.breadcrumb { display: flex; align-items: center; min-width: 0; }
+.current-page { font-size: 18px; font-weight: 700; color: #1C1C1E; letter-spacing: -0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .user-area { display: flex; align-items: center; gap: 12px; }
 .user-avatar { width: 34px; height: 34px; background: linear-gradient(135deg, #5856D6 0%, #AF52DE 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 2px 8px rgba(88, 86, 214, 0.3); }
 .user-avatar svg { width: 18px; height: 18px; }
@@ -220,5 +256,12 @@ onBeforeUnmount(() => {
   .sidebar.collapsed { transform: translateX(-260px); }
   .top-bar-content { padding: 12px 16px; }
   .content { padding: 16px; }
+}
+
+@media (max-width: 480px) {
+  .top-bar-left { gap: 10px; }
+  .portal-back-btn { padding: 8px; }
+  .portal-back-label { display: none; }
+  .current-page { font-size: 16px; }
 }
 </style>

@@ -99,7 +99,7 @@ async function handleLogin() {
   await new Promise(r => setTimeout(r, 600))
   if (username.value === 'admin' && password.value === 'password') {
     auth.login()
-    router.push({ name: 'SimpleExport' })
+    router.push({ name: 'Portal' })
   } else {
     error.value = '用户名或密码错误'
     loading.value = false

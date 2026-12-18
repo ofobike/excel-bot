@@ -4,13 +4,23 @@ import { useAuthStore } from '@/stores/auth'
 const routes = [
   {
     path: '/',
-    redirect: '/login'
+    redirect: '/portal'
   },
   {
     path: '/login',
     name: 'Login',
     component: () => import('@/views/Login.vue'),
     meta: { public: true }
+  },
+  {
+    path: '/portal',
+    name: 'Portal',
+    component: () => import('@/views/Portal.vue')
+  },
+  {
+    path: '/agent',
+    name: 'Agent',
+    component: () => import('@/views/AgentPlaceholder.vue')
   },
   {
     path: '/',
