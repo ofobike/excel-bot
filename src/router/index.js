@@ -19,8 +19,22 @@ const routes = [
   },
   {
     path: '/agent',
-    name: 'Agent',
-    component: () => import('@/views/AgentPlaceholder.vue')
+    component: () => import('@/layouts/AgentLayout.vue'),
+    redirect: '/agent/config',
+    children: [
+      {
+        path: 'config',
+        name: 'AgentConfig',
+        component: () => import('@/views/agent/AgentConfig.vue'),
+        meta: { title: 'Nacos 配置' }
+      },
+      {
+        path: 'query',
+        name: 'AgentQuery',
+        component: () => import('@/views/agent/AgentQuery.vue'),
+        meta: { title: '数据查询' }
+      }
+    ]
   },
   {
     path: '/',

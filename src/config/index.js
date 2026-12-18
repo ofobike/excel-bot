@@ -70,6 +70,13 @@ export default {
     }
   },
 
+  agent: {
+    endpoints: {
+      // 数据查询接口：POST，请求体 { question }
+      query: '/api/agent/query'
+    }
+  },
+
   timeout: 30000,
 
   download: {
