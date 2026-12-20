@@ -1,0 +1,125 @@
+import request from '@/utils/request'
+import config from '@/config'
+
+
+export async function askAgent(question) {
+    const res = await request.post('/api/chat/ask', { question })
+    if (!res || typeof res !== 'object') {
+        throw new Error('接口返回格式异常!')
+    }
+    if (res.success === false) {
+        throw new Error(res.message || '接口返回异常!')
+    }
+    const answer = res.data?.answer
+    if (!answer) {
+        throw new Error('接口返回数据异常!')
+    }
+    return {
+        question: res.data?.question ?? question,
+        answer
+    }
+}
+
+/**
+ * 获取 Nacos 配置（兼容新旧两种返回结构）
+ */
+export async function getNacosConfig() {
+    const data = await request.get('/api/nacos-config/get')
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        throw new Error('接口返回格式异常')
+    }
+    if (data.success === false) {
+        throw new Error(data.message || '配置获取失败')
+    }
+    const cfg = data.config ?? data ?? {}
+    return {
+        appName: cfg['app-name'] ?? cfg.name,
+        version: cfg.version,
+        featureSwitch: cfg['feature-switch'] ?? cfg.featureSwitch,
+        dataId: data.dataId,
+        group: data.group,
+        message: data.message
+    }
+}
+
+function ensureSuccess(res) {
+    if (!res || typeof res !== 'object') {
+        throw new Error('接口返回格式异常')
+    }
+    if (res.success === false) {
+        throw new Error(res.message || '请求失败')
+    }
+    return res
+}
+
+/**
+ * 多轮问答：conversationId 不传表示新会话
+ * @returns {{ conversationId: string, question: string, answer: string }}
+ */
+export async function askAgentInSession(question, conversationId) {
+    const body = conversationId ? { question, conversationId } : { question }
+    const res = ensureSuccess(await request.post('/api/chat/session/ask', body))
+    const data = res.data
+    if (!data?.answer) {
+        throw new Error('接口未返回 answer')
+    }
+    return {
+        conversationId: data.conversationId,
+        question: data.question ?? question,
+        answer: data.answer
+    }
+}
+
+/**
+ * 查询会话历史，返回统一的小写 role：user / assistant
+ */
+export async function getChatHistory(conversationId) {
+    const res = ensureSuccess(
+        await request.get('/api/chat/session/history', { conversationId })
+    )
+    const list = Array.isArray(res.data) ? res.data : []
+    return list.map(item => ({
+        role: String(item.role || '').toLowerCase() === 'user' ? 'user' : 'assistant',
+        content: item.content ?? ''
+    }))
+}
+
+/**
+ * 清空会话记忆
+ */
+export async function clearChatHistory(conversationId) {
+    ensureSuccess(
+        await request.delete('/api/chat/session/history', { conversationId })
+    )
+    return true
+}
+
+/**
+ * 构造多轮流式问答的 SSE 地址（EventSource 只支持 GET，因此参数拼接在查询串中）
+ * @param {string} question 本轮问题
+ * @param {string} [conversationId] 会话 ID，不传表示新会话
+ *
+ * API_BASE 取值见 @/config：
+ * - 开发环境默认 http://localhost:8088（直连后端）
+ * - 生产构建通过 VITE_API_BASE=（空）置空，走同源 /api（由 nginx 反向代理）
+ * - 兜底用 || ''，保证未配置时也能拼出同源相对地址
+ */
+export function buildAgentSessionStreamUrl(question, conversationId) {
+    const params = new URLSearchParams()
+    params.set('question', question)
+    if (conversationId) params.set('conversationId', conversationId)
+    const base = config.API_BASE || ''   // 生产同源为 ''，开发默认 http://localhost:8088
+    return `${base}/api/chat/session/stream?${params.toString()}`
+}
+
+/**
+ * 构造单轮流式问答的 SSE 地址（EventSource 只支持 GET）
+ * @param {string} question 本轮问题
+ */
+export function buildAgentStreamUrl(question) {
+    const params = new URLSearchParams({ question })
+    // 与 buildAgentSessionStreamUrl 一致：生产同源为 ''，开发默认 http://localhost:8088
+    const base = config.API_BASE || ''
+    return `${base}/api/chat/stream?${params.toString()}`
+}
+

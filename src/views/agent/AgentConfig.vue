@@ -93,7 +93,7 @@
               <span class="field-label">配置名称</span>
               <code class="field-key">name</code>
             </dt>
-            <dd class="field-value name-value">{{ displayValue(configData.name) }}</dd>
+            <dd class="field-value name-value">{{ displayValue(appName) }}</dd>
           </div>
           <div class="config-row">
             <dt>
@@ -101,30 +101,44 @@
               <code class="field-key">version</code>
             </dt>
             <dd class="field-value">
-              <span class="version-badge">{{ displayValue(configData.version) }}</span>
+              <span class="version-badge">{{ displayValue(version) }}</span>
             </dd>
           </div>
           <div class="config-row">
             <dt>
               <span class="field-label">功能开关</span>
-              <code class="field-key">featureSwitch</code>
+              <code class="field-key">feature-switch</code>
             </dt>
             <dd class="field-value">
               <span
-                v-if="typeof configData.featureSwitch === 'boolean'"
+                v-if="typeof featureSwitch === 'boolean'"
                 class="switch-badge"
-                :class="configData.featureSwitch ? 'is-on' : 'is-off'"
+                :class="featureSwitch ? 'is-on' : 'is-off'"
               >
                 <span class="switch-dot"></span>
-                {{ configData.featureSwitch ? '已开启' : '已关闭' }}
-                <code class="switch-raw">{{ configData.featureSwitch }}</code>
+                {{ featureSwitch ? '已开启' : '已关闭' }}
+                <code class="switch-raw">{{ featureSwitch }}</code>
               </span>
               <span v-else class="switch-badge is-off">
                 <span class="switch-dot"></span>
-                {{ displayValue(configData.featureSwitch) }}
+                {{ displayValue(featureSwitch) }}
               </span>
             </dd>
           </div>
+          <div class="config-row">
+        <dt>
+          <span class="field-label">配置 DataId</span>
+          <code class="field-key">dataId</code>
+        </dt>
+        <dd class="field-value">{{ displayValue(dataId) }}</dd>
+      </div>
+      <div class="config-row">
+        <dt>
+          <span class="field-label">分组</span>
+          <code class="field-key">group</code>
+        </dt>
+        <dd class="field-value">{{ displayValue(group) }}</dd>
+      </div>
         </dl>
 
         <p v-if="lastUpdated" class="updated-at">最近刷新：{{ lastUpdated }}</p>
@@ -152,14 +166,20 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref,computed, onMounted } from 'vue'
 import request from '@/utils/request'
 
 const loading = ref(false)
 const error = ref('')
 const configData = ref(null)
 const lastUpdated = ref('')
-
+// 兼容旧扁平结构和新嵌套结构
+const config = computed(() => configData.value?.config ?? configData.value ?? {})
+const appName = computed(() => config.value['app-name'] ?? config.value.name)
+const version = computed(() => config.value.version)
+const featureSwitch = computed(() => config.value['feature-switch'] ?? config.value.featureSwitch)
+const dataId = computed(() => configData.value?.dataId)
+const group = computed(() => configData.value?.group)
 function displayValue(value) {
   if (value === null || value === undefined || value === '') return '—'
   return String(value)
@@ -183,8 +203,12 @@ async function loadConfig() {
   error.value = ''
   try {
     const data = await request.get('/api/nacos-config/get')
+    console.log(data)
     if (!data || typeof data !== 'object' || Array.isArray(data)) {
       throw new Error('接口返回格式异常')
+    }
+    if(data.success === false) {
+      throw new Error(data.message || '获取配置失败！')
     }
     configData.value = data
     lastUpdated.value = new Date().toLocaleTimeString('zh-CN', { hour12: false })

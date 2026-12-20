@@ -5,10 +5,10 @@
         <router-link to="/agent/config" class="brand" title="EasyExcel · Agent">
           <div class="brand-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-              <line x1="16" y1="13" x2="8" y2="13"/>
-              <line x1="16" y1="17" x2="8" y2="17"/>
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
             </svg>
           </div>
           <div class="brand-text">
@@ -16,23 +16,19 @@
             <span class="brand-sub">Agent</span>
           </div>
         </router-link>
-        <button
-          type="button"
-          class="collapse-btn"
-          :title="isCollapsed ? '展开侧边栏' : '收起侧边栏'"
-          :aria-label="isCollapsed ? '展开侧边栏' : '收起侧边栏'"
-          :aria-expanded="!isCollapsed"
-          @click="isCollapsed = !isCollapsed"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" class="collapse-btn" :title="isCollapsed ? '展开侧边栏' : '收起侧边栏'"
+          :aria-label="isCollapsed ? '展开侧边栏' : '收起侧边栏'" :aria-expanded="!isCollapsed"
+          @click="isCollapsed = !isCollapsed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
             <template v-if="isCollapsed">
-              <line x1="3" y1="6" x2="21" y2="6"/>
-              <line x1="3" y1="12" x2="21" y2="12"/>
-              <line x1="3" y1="18" x2="21" y2="18"/>
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
             </template>
             <template v-else>
-              <line x1="18" y1="6" x2="6" y2="18"/>
-              <line x1="6" y1="6" x2="18" y2="18"/>
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
             </template>
           </svg>
         </button>
@@ -43,27 +39,55 @@
           <span class="nav-section-title">Agent 功能</span>
           <router-link to="/agent/config" class="nav-item" active-class="active" title="Nacos 配置" aria-label="Nacos 配置">
             <span class="nav-indicator"></span>
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="4" y1="21" x2="4" y2="14"/>
-              <line x1="4" y1="10" x2="4" y2="3"/>
-              <line x1="12" y1="21" x2="12" y2="12"/>
-              <line x1="12" y1="8" x2="12" y2="3"/>
-              <line x1="20" y1="21" x2="20" y2="16"/>
-              <line x1="20" y1="12" x2="20" y2="3"/>
-              <line x1="1" y1="14" x2="7" y2="14"/>
-              <line x1="9" y1="8" x2="15" y2="8"/>
-              <line x1="17" y1="16" x2="23" y2="16"/>
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="21" x2="4" y2="14" />
+              <line x1="4" y1="10" x2="4" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12" y2="3" />
+              <line x1="20" y1="21" x2="20" y2="16" />
+              <line x1="20" y1="12" x2="20" y2="3" />
+              <line x1="1" y1="14" x2="7" y2="14" />
+              <line x1="9" y1="8" x2="15" y2="8" />
+              <line x1="17" y1="16" x2="23" y2="16" />
             </svg>
             <span class="nav-label">Nacos 配置</span>
           </router-link>
           <router-link to="/agent/query" class="nav-item" active-class="active" title="数据查询" aria-label="数据查询">
             <span class="nav-indicator"></span>
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="7"/>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-              <line x1="8" y1="11" x2="14" y2="11"/>
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              <line x1="8" y1="11" x2="14" y2="11" />
             </svg>
             <span class="nav-label">数据查询</span>
+          </router-link>
+
+          <router-link to="/agent/chat" class="nav-item" active-class="active" title="Agent 对话" aria-label="Agent 对话">
+            <span class="nav-indicator"></span>
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            <span class="nav-label">Agent 对话</span>
+          </router-link>
+          <router-link to="/agent/session" class="nav-item" active-class="active" title="多轮对话" aria-label="多轮对话">
+            <span class="nav-indicator"></span>
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z" />
+            </svg>
+            <span class="nav-label">多轮对话</span>
+          </router-link>
+          <router-link to="/agent/stream" class="nav-item" active-class="active" title="流式对话" aria-label="流式对话">
+            <span class="nav-indicator"></span>
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            <span class="nav-label">流式对话</span>
           </router-link>
         </div>
 
@@ -73,11 +97,12 @@
           <span class="nav-section-title">其他</span>
           <router-link to="/portal" class="nav-item portal-item" title="返回入口页" aria-label="返回入口页">
             <span class="nav-indicator"></span>
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
             </svg>
             <span class="nav-label">返回入口页</span>
           </router-link>
@@ -97,17 +122,12 @@
     <div class="agent-body">
       <header class="agent-topbar">
         <div class="topbar-left">
-          <button
-            type="button"
-            class="mobile-menu-btn"
-            :aria-expanded="isMobileOpen"
-            aria-label="打开导航菜单"
-            @click="isMobileOpen = !isMobileOpen"
-          >
+          <button type="button" class="mobile-menu-btn" :aria-expanded="isMobileOpen" aria-label="打开导航菜单"
+            @click="isMobileOpen = !isMobileOpen">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <line x1="3" y1="6" x2="21" y2="6"/>
-              <line x1="3" y1="12" x2="21" y2="12"/>
-              <line x1="3" y1="18" x2="21" y2="18"/>
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
             </svg>
           </button>
           <div class="topbar-heading">
@@ -118,27 +138,29 @@
 
         <div class="topbar-right">
           <router-link to="/portal" class="back-link" title="返回入口页">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+              stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
             </svg>
             <span class="back-label">返回入口页</span>
           </router-link>
           <div class="user-area">
             <div class="user-avatar" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                <circle cx="12" cy="7" r="4"/>
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
               </svg>
             </div>
             <span class="user-name">管理员</span>
             <button type="button" class="logout-btn" title="退出登录" aria-label="退出登录" @click="handleLogout">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                <polyline points="16 17 21 12 16 7"/>
-                <line x1="21" y1="12" x2="9" y2="12"/>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
               </svg>
             </button>
           </div>
@@ -170,7 +192,10 @@ const isMobileOpen = ref(false)
 
 const titleMap = {
   AgentConfig: 'Nacos 配置',
-  AgentQuery: '数据查询'
+  AgentQuery: '数据查询',
+  AgentChat: 'Agent 对话',
+  AgentSession: '多轮对话',
+  AgentStream: '流式对话'
 }
 
 const currentTitle = computed(() => route.meta?.title || titleMap[route.name] || 'Agent')
@@ -249,10 +274,12 @@ onBeforeUnmount(() => {
   text-decoration: none;
   border-radius: 12px;
 }
+
 .brand:focus-visible {
   outline: none;
   box-shadow: 0 0 0 4px rgba(88, 86, 214, 0.28);
 }
+
 .brand-icon {
   width: 38px;
   height: 38px;
@@ -265,13 +292,19 @@ onBeforeUnmount(() => {
   background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
   box-shadow: 0 4px 12px rgba(88, 86, 214, 0.3);
 }
-.brand-icon svg { width: 21px; height: 21px; }
+
+.brand-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
 .brand-text {
   display: flex;
   flex-direction: column;
   line-height: 1.2;
   min-width: 0;
 }
+
 .brand-name {
   font-size: 17px;
   font-weight: 700;
@@ -279,6 +312,7 @@ onBeforeUnmount(() => {
   color: #1C1C1E;
   white-space: nowrap;
 }
+
 .brand-sub {
   margin-top: 2px;
   font-size: 11px;
@@ -303,9 +337,21 @@ onBeforeUnmount(() => {
   cursor: pointer;
   transition: all 0.2s ease;
 }
-.collapse-btn:hover { background: rgba(0, 0, 0, 0.055); color: #1C1C1E; }
-.collapse-btn:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(88, 86, 214, 0.25); }
-.collapse-btn svg { width: 18px; height: 18px; }
+
+.collapse-btn:hover {
+  background: rgba(0, 0, 0, 0.055);
+  color: #1C1C1E;
+}
+
+.collapse-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(88, 86, 214, 0.25);
+}
+
+.collapse-btn svg {
+  width: 18px;
+  height: 18px;
+}
 
 .sidebar-nav {
   flex: 1;
@@ -313,7 +359,11 @@ onBeforeUnmount(() => {
   overflow-x: hidden;
   padding: 10px 8px;
 }
-.nav-section { margin-bottom: 4px; }
+
+.nav-section {
+  margin-bottom: 4px;
+}
+
 .nav-section-title {
   display: block;
   padding: 12px 12px 6px;
@@ -324,11 +374,13 @@ onBeforeUnmount(() => {
   color: #8E8E93;
   white-space: nowrap;
 }
+
 .nav-divider {
   height: 1px;
   margin: 8px 12px;
   background: rgba(0, 0, 0, 0.06);
 }
+
 .nav-item {
   position: relative;
   display: flex;
@@ -344,13 +396,23 @@ onBeforeUnmount(() => {
   overflow: hidden;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.nav-item:hover { background: rgba(0, 0, 0, 0.045); color: #1C1C1E; }
-.nav-item:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(88, 86, 214, 0.28); }
+
+.nav-item:hover {
+  background: rgba(0, 0, 0, 0.045);
+  color: #1C1C1E;
+}
+
+.nav-item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(88, 86, 214, 0.28);
+}
+
 .nav-item.active {
   background: rgba(88, 86, 214, 0.1);
   color: #4A47B8;
   font-weight: 600;
 }
+
 .nav-indicator {
   position: absolute;
   left: 0;
@@ -362,7 +424,11 @@ onBeforeUnmount(() => {
   background: linear-gradient(180deg, #5856D6, #AF52DE);
   transition: height 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.nav-item.active .nav-indicator { height: 20px; }
+
+.nav-item.active .nav-indicator {
+  height: 20px;
+}
+
 .nav-icon {
   width: 19px;
   height: 19px;
@@ -370,19 +436,42 @@ onBeforeUnmount(() => {
   color: #8E8E93;
   transition: color 0.2s ease;
 }
-.nav-item:hover .nav-icon { color: #636366; }
-.nav-item.active .nav-icon { color: #5856D6; }
-.nav-label { white-space: nowrap; }
-.portal-item { color: #007AFF; }
-.portal-item .nav-icon { color: #007AFF; }
-.portal-item:hover { background: rgba(0, 122, 255, 0.08); color: #007AFF; }
-.portal-item:hover .nav-icon { color: #007AFF; }
+
+.nav-item:hover .nav-icon {
+  color: #636366;
+}
+
+.nav-item.active .nav-icon {
+  color: #5856D6;
+}
+
+.nav-label {
+  white-space: nowrap;
+}
+
+.portal-item {
+  color: #007AFF;
+}
+
+.portal-item .nav-icon {
+  color: #007AFF;
+}
+
+.portal-item:hover {
+  background: rgba(0, 122, 255, 0.08);
+  color: #007AFF;
+}
+
+.portal-item:hover .nav-icon {
+  color: #007AFF;
+}
 
 .sidebar-footer {
   flex-shrink: 0;
   padding: 12px 16px 16px;
   border-top: 1px solid rgba(0, 0, 0, 0.05);
 }
+
 .sidebar-note {
   display: flex;
   align-items: center;
@@ -392,6 +481,7 @@ onBeforeUnmount(() => {
   color: #8E8E93;
   white-space: nowrap;
 }
+
 .note-dot {
   width: 7px;
   height: 7px;
@@ -402,21 +492,47 @@ onBeforeUnmount(() => {
 }
 
 /* 折叠态（桌面端） */
-.is-collapsed .agent-sidebar { width: 76px; }
+.is-collapsed .agent-sidebar {
+  width: 76px;
+}
+
 .is-collapsed .sidebar-header {
   flex-direction: column;
   gap: 10px;
   padding: 18px 8px 14px;
 }
-.is-collapsed .brand { justify-content: center; }
+
+.is-collapsed .brand {
+  justify-content: center;
+}
+
 .is-collapsed .brand-text,
 .is-collapsed .nav-label,
-.is-collapsed .nav-section-title { display: none; }
-.is-collapsed .sidebar-nav { padding: 10px 8px; }
-.is-collapsed .nav-item { justify-content: center; gap: 0; padding: 11px 0; }
-.is-collapsed .nav-divider { margin: 8px 10px; }
-.is-collapsed .sidebar-footer { padding: 12px 0 16px; }
-.is-collapsed .sidebar-note { justify-content: center; }
+.is-collapsed .nav-section-title {
+  display: none;
+}
+
+.is-collapsed .sidebar-nav {
+  padding: 10px 8px;
+}
+
+.is-collapsed .nav-item {
+  justify-content: center;
+  gap: 0;
+  padding: 11px 0;
+}
+
+.is-collapsed .nav-divider {
+  margin: 8px 10px;
+}
+
+.is-collapsed .sidebar-footer {
+  padding: 12px 0 16px;
+}
+
+.is-collapsed .sidebar-note {
+  justify-content: center;
+}
 
 /* ===== Body ===== */
 .agent-body {
@@ -431,6 +547,7 @@ onBeforeUnmount(() => {
     radial-gradient(ellipse at 55% 100%, rgba(88, 86, 214, 0.12), transparent 52%),
     linear-gradient(160deg, #f8f9fc 0%, #eef1f6 55%, #e9edf3 100%);
 }
+
 .agent-body::before {
   content: '';
   position: absolute;
@@ -455,13 +572,18 @@ onBeforeUnmount(() => {
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 }
+
 .topbar-left {
   display: flex;
   align-items: center;
   gap: 12px;
   min-width: 0;
 }
-.topbar-heading { min-width: 0; }
+
+.topbar-heading {
+  min-width: 0;
+}
+
 .topbar-eyebrow {
   display: block;
   margin-bottom: 1px;
@@ -471,6 +593,7 @@ onBeforeUnmount(() => {
   text-transform: uppercase;
   color: #8E8E93;
 }
+
 .topbar-title {
   margin: 0;
   font-size: 20px;
@@ -498,9 +621,21 @@ onBeforeUnmount(() => {
   cursor: pointer;
   transition: all 0.2s ease;
 }
-.mobile-menu-btn:hover { background: #fff; color: #5856D6; }
-.mobile-menu-btn:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(88, 86, 214, 0.25); }
-.mobile-menu-btn svg { width: 18px; height: 18px; }
+
+.mobile-menu-btn:hover {
+  background: #fff;
+  color: #5856D6;
+}
+
+.mobile-menu-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(88, 86, 214, 0.25);
+}
+
+.mobile-menu-btn svg {
+  width: 18px;
+  height: 18px;
+}
 
 .topbar-right {
   display: flex;
@@ -508,6 +643,7 @@ onBeforeUnmount(() => {
   gap: 12px;
   flex-shrink: 0;
 }
+
 .back-link {
   display: inline-flex;
   align-items: center;
@@ -524,21 +660,36 @@ onBeforeUnmount(() => {
   white-space: nowrap;
   transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.back-link svg { width: 15px; height: 15px; color: #8E8E93; transition: color 0.22s ease; }
+
+.back-link svg {
+  width: 15px;
+  height: 15px;
+  color: #8E8E93;
+  transition: color 0.22s ease;
+}
+
 .back-link:hover {
   background: #fff;
   color: #007AFF;
   border-color: rgba(0, 122, 255, 0.22);
   transform: translateY(-1px);
 }
-.back-link:hover svg { color: #007AFF; }
-.back-link:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.28); }
+
+.back-link:hover svg {
+  color: #007AFF;
+}
+
+.back-link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.28);
+}
 
 .user-area {
   display: flex;
   align-items: center;
   gap: 10px;
 }
+
 .user-avatar {
   width: 32px;
   height: 32px;
@@ -551,13 +702,19 @@ onBeforeUnmount(() => {
   background: linear-gradient(135deg, #5856D6 0%, #AF52DE 100%);
   box-shadow: 0 2px 8px rgba(88, 86, 214, 0.3);
 }
-.user-avatar svg { width: 17px; height: 17px; }
+
+.user-avatar svg {
+  width: 17px;
+  height: 17px;
+}
+
 .user-name {
   font-size: 13px;
   font-weight: 500;
   color: #3A3A3C;
   white-space: nowrap;
 }
+
 .logout-btn {
   width: 34px;
   height: 34px;
@@ -573,9 +730,21 @@ onBeforeUnmount(() => {
   cursor: pointer;
   transition: all 0.2s ease;
 }
-.logout-btn:hover { background: rgba(255, 59, 48, 0.1); color: #FF3B30; }
-.logout-btn:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(255, 59, 48, 0.25); }
-.logout-btn svg { width: 18px; height: 18px; }
+
+.logout-btn:hover {
+  background: rgba(255, 59, 48, 0.1);
+  color: #FF3B30;
+}
+
+.logout-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(255, 59, 48, 0.25);
+}
+
+.logout-btn svg {
+  width: 18px;
+  height: 18px;
+}
 
 /* ===== Content ===== */
 .agent-content {
@@ -586,16 +755,42 @@ onBeforeUnmount(() => {
   overflow-y: auto;
   padding: 28px 32px 44px;
 }
-.page-fade-enter-active { transition: opacity 0.28s ease, transform 0.28s ease; }
-.page-fade-leave-active { transition: opacity 0.18s ease, transform 0.18s ease; }
-.page-fade-enter-from { opacity: 0; transform: translateY(8px); }
-.page-fade-leave-to { opacity: 0; transform: translateY(-4px); }
 
-.sidebar-backdrop { display: none; }
+.page-fade-enter-active {
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.page-fade-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.page-fade-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.page-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.sidebar-backdrop {
+  display: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .agent-sidebar, .nav-indicator, .nav-item, .back-link { transition: none; }
-  .page-fade-enter-active, .page-fade-leave-active { transition: none; }
+
+  .agent-sidebar,
+  .nav-indicator,
+  .nav-item,
+  .back-link {
+    transition: none;
+  }
+
+  .page-fade-enter-active,
+  .page-fade-leave-active {
+    transition: none;
+  }
 }
 
 /* ===== Responsive ===== */
@@ -611,25 +806,60 @@ onBeforeUnmount(() => {
     transform: translateX(-100%);
     box-shadow: 8px 0 32px rgba(0, 0, 0, 0.14);
   }
-  .is-mobile-open .agent-sidebar { transform: translateX(0); }
+
+  .is-mobile-open .agent-sidebar {
+    transform: translateX(0);
+  }
 
   /* 移动端抽屉始终展示完整菜单，忽略桌面折叠态 */
-  .is-collapsed .agent-sidebar { width: 272px; }
+  .is-collapsed .agent-sidebar {
+    width: 272px;
+  }
+
   .is-collapsed .sidebar-header {
     flex-direction: row;
     gap: 8px;
     padding: 20px 14px 18px 16px;
   }
-  .is-collapsed .brand { justify-content: flex-start; }
-  .is-collapsed .brand-text { display: flex; }
-  .is-collapsed .nav-label { display: inline; }
-  .is-collapsed .nav-section-title { display: block; }
-  .is-collapsed .nav-item { justify-content: flex-start; gap: 12px; padding: 10px 12px; }
-  .is-collapsed .sidebar-footer { padding: 12px 16px 16px; }
-  .is-collapsed .sidebar-note { justify-content: flex-start; }
 
-  .collapse-btn { display: none; }
-  .mobile-menu-btn { display: inline-flex; }
+  .is-collapsed .brand {
+    justify-content: flex-start;
+  }
+
+  .is-collapsed .brand-text {
+    display: flex;
+  }
+
+  .is-collapsed .nav-label {
+    display: inline;
+  }
+
+  .is-collapsed .nav-section-title {
+    display: block;
+  }
+
+  .is-collapsed .nav-item {
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 10px 12px;
+  }
+
+  .is-collapsed .sidebar-footer {
+    padding: 12px 16px 16px;
+  }
+
+  .is-collapsed .sidebar-note {
+    justify-content: flex-start;
+  }
+
+  .collapse-btn {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
   .sidebar-backdrop {
     display: block;
     position: fixed;
@@ -642,22 +872,50 @@ onBeforeUnmount(() => {
     pointer-events: none;
     transition: opacity 0.25s ease;
   }
-  .is-mobile-open .sidebar-backdrop { opacity: 1; pointer-events: auto; }
 
-  .agent-topbar { padding: 12px 16px; }
-  .agent-content { padding: 18px 16px 36px; }
-  .topbar-title { font-size: 18px; }
+  .is-mobile-open .sidebar-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .agent-topbar {
+    padding: 12px 16px;
+  }
+
+  .agent-content {
+    padding: 18px 16px 36px;
+  }
+
+  .topbar-title {
+    font-size: 18px;
+  }
 }
 
 @media (max-width: 640px) {
-  .back-link { padding: 8px; }
-  .back-label { display: none; }
-  .user-name { display: none; }
+  .back-link {
+    padding: 8px;
+  }
+
+  .back-label {
+    display: none;
+  }
+
+  .user-name {
+    display: none;
+  }
 }
 
 @media (max-width: 400px) {
-  .topbar-right { gap: 6px; }
-  .user-area { gap: 4px; }
-  .agent-topbar { gap: 8px; }
+  .topbar-right {
+    gap: 6px;
+  }
+
+  .user-area {
+    gap: 4px;
+  }
+
+  .agent-topbar {
+    gap: 8px;
+  }
 }
 </style>

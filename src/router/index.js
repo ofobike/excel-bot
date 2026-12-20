@@ -33,6 +33,24 @@ const routes = [
         name: 'AgentQuery',
         component: () => import('@/views/agent/AgentQuery.vue'),
         meta: { title: '数据查询' }
+      },
+      {
+        path: 'chat',
+        name: 'AgentChat',
+        component: () => import('@/views/agent/AgentChat.vue'),
+        meta: { title: '智能问答' }
+      },
+      {
+        path: 'session',
+        name: 'AgentSession',
+        component: () => import('@/views/agent/AgentSession.vue'),
+        meta: { title: '多轮对话' }
+      },
+      {
+        path: 'stream',
+        name: 'AgentStream',
+        component: () => import('@/views/agent/AgentStream.vue'),
+        meta: { title: '流式对话' }
       }
     ]
   },
