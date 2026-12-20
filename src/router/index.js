@@ -38,7 +38,7 @@ const routes = [
         path: 'chat',
         name: 'AgentChat',
         component: () => import('@/views/agent/AgentChat.vue'),
-        meta: { title: '智能问答' }
+        meta: { title: 'Agent 对话' }
       },
       {
         path: 'session',
@@ -63,6 +63,12 @@ const routes = [
         name: 'AgentUsage',
         component: () => import('@/views/agent/AgentUsage.vue'),
         meta: { title: '用量统计' }
+      },
+      {
+        path: 'rag',
+        name: 'AgentRag',
+        component: () => import('@/views/agent/AgentRag.vue'),
+        meta: { title: '知识库问答' }
       }
     ]
   },

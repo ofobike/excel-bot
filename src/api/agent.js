@@ -169,3 +169,38 @@ export async function getChatUsage() {
     sceneTotalTokens: data.sceneTotalTokens ?? {}
   }
 }
+/**
+ * 上传知识库文档（multipart/form-data，字段名 file）
+ * @param {File} file 选中的 md/txt 文件
+ * @param {(percent: number) => void} [onProgress] 上传进度回调 0~100
+ */
+export async function uploadRagDocument(file, onProgress) {
+  const formData = new FormData()
+  formData.append('file', file)
+  const res = ensureSuccess(
+    await request.upload('/api/rag/upload', formData, onProgress)
+  )
+  return {
+    title: res.data?.title ?? file.name,
+    chunks: res.data?.chunks ?? 0,
+    skipped: Boolean(res.data?.skipped)
+  }
+}
+/**
+ * RAG 检索问答
+ * @param {string} question 用户问题
+ * @param {number} [topK] 可选，检索返回条数，不传用后端默认配置
+ */
+export async function queryRag(question, topK) {
+  const body = { question }
+  if (topK) {
+    body.topK = Number(topK)
+  }
+  const res = ensureSuccess(await request.post('/api/rag/query', body))
+  const data = res.data || {}
+  return {
+    question: data.question ?? question,
+    answer: data.answer ?? '',
+    sources: Array.isArray(data.sources) ? data.sources : []
+  }
+}

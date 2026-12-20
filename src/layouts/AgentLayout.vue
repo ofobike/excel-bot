@@ -2,7 +2,7 @@
   <div class="agent-shell" :class="{ 'is-collapsed': isCollapsed, 'is-mobile-open': isMobileOpen }">
     <aside class="agent-sidebar" aria-label="Agent 模块导航">
       <div class="sidebar-header">
-        <router-link to="/agent/config" class="brand" title="EasyExcel · Agent">
+        <router-link :to="{ name: 'AgentConfig' }" class="brand" title="EasyExcel · Agent">
           <div class="brand-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -35,96 +35,24 @@
       </div>
 
       <nav class="sidebar-nav">
-        <div class="nav-section">
-          <span class="nav-section-title">Agent 功能</span>
-          <router-link to="/agent/config" class="nav-item" active-class="active" title="Nacos 配置" aria-label="Nacos 配置">
-            <span class="nav-indicator"></span>
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-              stroke-linecap="round" stroke-linejoin="round">
-              <line x1="4" y1="21" x2="4" y2="14" />
-              <line x1="4" y1="10" x2="4" y2="3" />
-              <line x1="12" y1="21" x2="12" y2="12" />
-              <line x1="12" y1="8" x2="12" y2="3" />
-              <line x1="20" y1="21" x2="20" y2="16" />
-              <line x1="20" y1="12" x2="20" y2="3" />
-              <line x1="1" y1="14" x2="7" y2="14" />
-              <line x1="9" y1="8" x2="15" y2="8" />
-              <line x1="17" y1="16" x2="23" y2="16" />
-            </svg>
-            <span class="nav-label">Nacos 配置</span>
-          </router-link>
-          <router-link to="/agent/query" class="nav-item" active-class="active" title="数据查询" aria-label="数据查询">
-            <span class="nav-indicator"></span>
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-              stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="7" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              <line x1="8" y1="11" x2="14" y2="11" />
-            </svg>
-            <span class="nav-label">数据查询</span>
-          </router-link>
+        <template v-for="(group, groupIndex) in menuGroups" :key="group.title">
+          <div v-if="groupIndex > 0" class="nav-divider"></div>
 
-          <router-link to="/agent/chat" class="nav-item" active-class="active" title="Agent 对话" aria-label="Agent 对话">
-            <span class="nav-indicator"></span>
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
-            <span class="nav-label">Agent 对话</span>
-          </router-link>
-          <router-link to="/agent/session" class="nav-item" active-class="active" title="多轮对话" aria-label="多轮对话">
-            <span class="nav-indicator"></span>
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path
-                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z" />
-            </svg>
-            <span class="nav-label">多轮对话</span>
-          </router-link>
-          <router-link to="/agent/stream" class="nav-item" active-class="active" title="流式对话" aria-label="流式对话">
-            <span class="nav-indicator"></span>
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-              stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-            </svg>
-            <span class="nav-label">流式对话</span>
-          </router-link>
-          <router-link to="/agent/structured" class="nav-item" active-class="active" title="结构化输出" aria-label="结构化输出">
-            <span class="nav-indicator"></span>
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-              stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="16 18 22 12 16 6" />
-              <polyline points="8 6 2 12 8 18" />
-            </svg>
-            <span class="nav-label">结构化输出</span>
-          </router-link>
-          <router-link to="/agent/usage" class="nav-item" active-class="active" title="用量统计" aria-label="用量统计">
-            <span class="nav-indicator"></span>
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 3v18h18" />
-              <path d="M7 15l4-4 3 3 5-6" />
-            </svg>
-            <span class="nav-label">用量统计</span>
-          </router-link>
-        </div>
+          <div class="nav-section">
+            <span class="nav-section-title">{{ group.title }}</span>
 
-        <div class="nav-divider"></div>
-
-        <div class="nav-section">
-          <span class="nav-section-title">其他</span>
-          <router-link to="/portal" class="nav-item portal-item" title="返回入口页" aria-label="返回入口页">
-            <span class="nav-indicator"></span>
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-              stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1.5" />
-              <rect x="14" y="3" width="7" height="7" rx="1.5" />
-              <rect x="3" y="14" width="7" height="7" rx="1.5" />
-              <rect x="14" y="14" width="7" height="7" rx="1.5" />
-            </svg>
-            <span class="nav-label">返回入口页</span>
-          </router-link>
-        </div>
+            <router-link v-for="item in group.items" :key="item.name" :to="{ name: item.name }" class="nav-item"
+              :class="{ 'portal-item': item.name === 'Portal' }" active-class="active" :title="item.label"
+              :aria-label="item.label">
+              <span class="nav-indicator"></span>
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path v-for="d in iconPaths[item.icon]" :key="d" :d="d" />
+              </svg>
+              <span class="nav-label">{{ item.label }}</span>
+            </router-link>
+          </div>
+        </template>
       </nav>
 
       <div class="sidebar-footer">
@@ -155,7 +83,7 @@
         </div>
 
         <div class="topbar-right">
-          <router-link to="/portal" class="back-link" title="返回入口页">
+          <router-link :to="{ name: 'Portal' }" class="back-link" title="返回入口页">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
               stroke-linejoin="round">
               <rect x="3" y="3" width="7" height="7" rx="1.5" />
@@ -208,17 +136,85 @@ const auth = useAuthStore()
 const isCollapsed = ref(false)
 const isMobileOpen = ref(false)
 
-const titleMap = {
-  AgentConfig: 'Nacos 配置',
-  AgentQuery: '数据查询',
-  AgentChat: 'Agent 对话',
-  AgentSession: '多轮对话',
-  AgentStream: '流式对话',
-  AgentStructured: '结构化输出',
-  AgentUsage: '用量统计'
+/**
+ * 菜单图标：用 SVG path 的 d 字符串配置，模板统一用 v-for 渲染
+ */
+const iconPaths = {
+  chat: [
+    'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'
+  ],
+  session: [
+    'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z'
+  ],
+  stream: [
+    'M13 2 3 14h9l-1 8 10-12h-9l1-8z'
+  ],
+  code: [
+    'M16 18l6-6-6-6',
+    'M8 6l-6 6 6 6'
+  ],
+  config: [
+    'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'
+  ],
+  search: [
+    'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z',
+    'M21 21l-4.35-4.35',
+    'M8 11h6'
+  ],
+  chart: [
+    'M3 3v18h18',
+    'M7 15l4-4 3 3 5-6'
+  ],
+  portal: [
+    'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'
+  ],
+  book: [
+    'M4 19.5A2.5 2.5 0 0 1 6.5 17H20',
+    'M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z'
+  ]
 }
 
-const currentTitle = computed(() => route.meta?.title || titleMap[route.name] || 'Agent')
+/**
+ * 侧边栏菜单配置：
+ * - title：分组标题
+ * - items[].name：对应 router/index.js 里的路由 name（命名路由，避免路径硬编码）
+ * - items[].label：菜单显示文字
+ * - items[].icon：对应 iconPaths 的 key
+ */
+const menuGroups = [
+  {
+    title: '对话能力',
+    items: [
+      { name: 'AgentChat', label: 'Agent 对话', icon: 'chat' },
+      { name: 'AgentSession', label: '多轮对话', icon: 'session' },
+      { name: 'AgentStream', label: '流式对话', icon: 'stream' },
+      { name: 'AgentStructured', label: '结构化输出', icon: 'code' }
+    ]
+  },
+  {
+    title: '知识库',
+    items: [
+      { name: 'AgentRag', label: '知识库问答', icon: 'book' }
+    ]
+  },
+  {
+    title: '配置与运维',
+    items: [
+      { name: 'AgentConfig', label: 'Nacos 配置', icon: 'config' },
+      { name: 'AgentQuery', label: '数据查询', icon: 'search' },
+      { name: 'AgentUsage', label: '用量统计', icon: 'chart' }
+    ]
+  },
+  {
+    title: '其他',
+    items: [
+      { name: 'Portal', label: '返回入口页', icon: 'portal' }
+    ]
+  }
+]
+
+// 顶栏标题直接读路由 meta.title，不再维护重复的 titleMap
+const currentTitle = computed(() => route.meta?.title || 'Agent')
 
 watch(
   () => route.fullPath,
