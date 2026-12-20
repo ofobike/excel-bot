@@ -51,6 +51,12 @@ const routes = [
         name: 'AgentStream',
         component: () => import('@/views/agent/AgentStream.vue'),
         meta: { title: '流式对话' }
+      },
+      {
+        path: 'structured',
+        name: 'AgentStructured',
+        component: () => import('@/views/agent/AgentStructured.vue'),
+        meta: { title: '结构化输出' }
       }
     ]
   },

@@ -89,6 +89,15 @@
             </svg>
             <span class="nav-label">流式对话</span>
           </router-link>
+          <router-link to="/agent/structured" class="nav-item" active-class="active" title="结构化输出" aria-label="结构化输出">
+            <span class="nav-indicator"></span>
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+            <span class="nav-label">结构化输出</span>
+          </router-link>
         </div>
 
         <div class="nav-divider"></div>
@@ -195,7 +204,8 @@ const titleMap = {
   AgentQuery: '数据查询',
   AgentChat: 'Agent 对话',
   AgentSession: '多轮对话',
-  AgentStream: '流式对话'
+  AgentStream: '流式对话',
+  AgentStructured: '结构化输出'
 }
 
 const currentTitle = computed(() => route.meta?.title || titleMap[route.name] || 'Agent')
