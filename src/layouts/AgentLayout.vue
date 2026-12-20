@@ -98,6 +98,15 @@
             </svg>
             <span class="nav-label">结构化输出</span>
           </router-link>
+          <router-link to="/agent/usage" class="nav-item" active-class="active" title="用量统计" aria-label="用量统计">
+            <span class="nav-indicator"></span>
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18" />
+              <path d="M7 15l4-4 3 3 5-6" />
+            </svg>
+            <span class="nav-label">用量统计</span>
+          </router-link>
         </div>
 
         <div class="nav-divider"></div>
@@ -205,7 +214,8 @@ const titleMap = {
   AgentChat: 'Agent 对话',
   AgentSession: '多轮对话',
   AgentStream: '流式对话',
-  AgentStructured: '结构化输出'
+  AgentStructured: '结构化输出',
+  AgentUsage: '用量统计'
 }
 
 const currentTitle = computed(() => route.meta?.title || titleMap[route.name] || 'Agent')

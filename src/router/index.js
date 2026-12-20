@@ -57,6 +57,12 @@ const routes = [
         name: 'AgentStructured',
         component: () => import('@/views/agent/AgentStructured.vue'),
         meta: { title: '结构化输出' }
+      },
+      {
+        path: 'usage',
+        name: 'AgentUsage',
+        component: () => import('@/views/agent/AgentUsage.vue'),
+        meta: { title: '用量统计' }
       }
     ]
   },

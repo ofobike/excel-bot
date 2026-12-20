@@ -153,3 +153,19 @@ export async function extractPersonManual(question) {
   )
   return res.data
 }
+
+
+/**
+ * 查询 AI Token 用量统计（后端内存累计，重启会清零）
+ */
+export async function getChatUsage() {
+  const res = ensureSuccess(await request.get('/api/chat/usage'))
+  const data = res.data || {}
+  return {
+    requests: data.requests ?? 0,
+    promptTokens: data.promptTokens ?? 0,
+    completionTokens: data.completionTokens ?? 0,
+    totalTokens: data.totalTokens ?? 0,
+    sceneTotalTokens: data.sceneTotalTokens ?? {}
+  }
+}
