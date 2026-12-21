@@ -208,3 +208,40 @@ src/
 │   └── NewFeature.vue      → 新功能（超链接 + 模板）
 └── components/             → 公共组件（待创建）
 ```
+
+---
+
+## 面向全栈的快速掌握步骤（后端转前端）
+
+有后端开发经验时，不需要从头背 HTML/CSS/JS 百科全书，抓住**能独立写页面 + 能独立联调 + 能部署**这 4 块核心即可：
+
+### 1. JavaScript 高频语法（掌握这 6 个即可覆盖 80% 业务）
+- `const` / `let`
+- 箭头函数 `() => {}`
+- 对象 / 数组解构 `{ data, loading }`
+- 可选链 `?.` 与兜底 `||`
+- 异步 `async / await`、`Promise.all`
+- 数组处理 `.map()`、`.filter()`、`.sort()`
+
+### 2. Vue 3 核心（对照 `src/views/agent/usage/AgentUsage.vue` 学习）
+- 单文件结构：`<template>` + `<script setup>` + `<style>`
+- 响应式数据：`ref`、`computed`
+- 模板指令：`v-if / v-else-if`、`v-for`、`@click`、`:disabled`、`{{ }}`
+- 生命周期：`onMounted`（进页面发请求）、`onBeforeUnmount`（清理定时器）
+- 路由与状态：`vue-router`（`src/router/`）+ `pinia`（`src/stores/`）
+
+### 3. 前后端联调（全栈最核心能力）
+- **常规接口**：`src/api/agent.js` 中使用 `request.get / post / delete` 封装请求与统一错误处理。
+- **文件与流式**：`FormData` 文件上传进度、`EventSource`（SSE 流式问答）。
+- **浏览器调试**：熟练使用 **F12 → Network（网络）面板**查看请求 URL、入参、响应体和跨域报错（CORS）。
+
+### 4. 工程化与部署
+- 看懂 `package.json`（`npm run dev` 本地开发、`npm run build` 打包）。
+- 理解开发环境代理（`vite.config.js`）与生产环境反向代理（`nginx.conf`）如何将 `/api` 转发给后端。
+
+### 5. 实战练习（新增一个接口的 4 步标准流程）
+结合后端项目（`E:\AI\excel-toolkit`）亲手走通 2~3 个完整小需求：
+1. **接口层**：在 `src/api/agent.js` 添加请求函数并导出。
+2. **逻辑层**：在 `.vue` 的 `<script setup>` 中引入并调用，用 `ref` 或 `useAsyncData` 管理数据与加载状态。
+3. **视图层**：在 `<template>` 中用 `v-if` / `v-for` / `{{ }}` 渲染数据，用 `@click` 绑定交互。
+4. **路由层（如果是新页面）**：在 `src/views/agent/` 新建 `.vue` 文件，并在 `src/router/modules/agent.js` 中注册路由。
