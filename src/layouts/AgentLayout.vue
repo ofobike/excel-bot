@@ -188,7 +188,8 @@ const menuGroups = [
       { name: 'AgentChat', label: 'Agent 对话', icon: 'chat' },
       { name: 'AgentSession', label: '多轮对话', icon: 'session' },
       { name: 'AgentStream', label: '流式对话', icon: 'stream' },
-      { name: 'AgentStructured', label: '结构化输出', icon: 'code' }
+      { name: 'AgentStructured', label: '结构化输出', icon: 'code' },
+      { name: 'AgentAdvisor', label: 'Advisor 组合', icon: 'code' }
     ]
   },
   {

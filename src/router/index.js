@@ -41,6 +41,12 @@ const routes = [
         meta: { title: 'Agent 对话' }
       },
       {
+        path: 'advisors',
+        name: 'AgentAdvisor',
+        component: () => import('@/views/agent/AgentAdvisor.vue'),
+        meta: { title: 'Advisor 组合' }
+      },
+      {
         path: 'session',
         name: 'AgentSession',
         component: () => import('@/views/agent/AgentSession.vue'),

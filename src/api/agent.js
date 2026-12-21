@@ -226,3 +226,22 @@ export async function deleteRagDocument(title) {
     ensureSuccess(res)
     return true
 }
+
+/**
+ * Advisor 组合问答：日志 + 顺序追踪 + 会话记忆 + RAG Advisor
+ * @param {string} question 用户问题
+ * @param {string} [conversationId] 可选，不传表示新会话
+ */
+export async function askWithAdvisors(question, conversationId) {
+  const body = { question }
+  if (conversationId) {
+    body.conversationId = conversationId
+  }
+  const res = ensureSuccess(await request.post('/api/chat/advisors/ask', body))
+  const data = res.data || {}
+  return {
+    conversationId: data.conversationId ?? conversationId ?? '',
+    question: data.question ?? question,
+    answer: data.answer ?? ''
+  }
+}
