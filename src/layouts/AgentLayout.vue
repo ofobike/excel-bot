@@ -189,7 +189,9 @@ const menuGroups = [
       { name: 'AgentSession', label: '多轮对话', icon: 'session' },
       { name: 'AgentStream', label: '流式对话', icon: 'stream' },
       { name: 'AgentStructured', label: '结构化输出', icon: 'code' },
-      { name: 'AgentAdvisor', label: 'Advisor 组合', icon: 'code' }
+      { name: 'AgentAdvisor', label: 'Advisor 组合', icon: 'code' },
+      { name: 'AgentWorkflow', label: '多步编排', icon: 'code' },
+      { name: 'AgentWorkflowGraph', label: 'Graph 编排', icon: 'code' }
     ]
   },
   {

@@ -279,15 +279,43 @@ export async function deleteRagDocument(title) {
  * @param {string} [conversationId] 可选，不传表示新会话
  */
 export async function askWithAdvisors(question, conversationId) {
-  const body = { question }
-  if (conversationId) {
-    body.conversationId = conversationId
-  }
-  const res = ensureSuccess(await request.post('/api/chat/advisors/ask', body))
+    const body = { question }
+    if (conversationId) {
+        body.conversationId = conversationId
+    }
+    const res = ensureSuccess(await request.post('/api/chat/advisors/ask', body))
+    const data = res.data || {}
+    return {
+        conversationId: data.conversationId ?? conversationId ?? '',
+        question: data.question ?? question,
+        answer: data.answer ?? ''
+    }
+}
+
+/**
+ * 多步骤编排：分类 → 执行 → 汇总
+ */
+export async function askWorkflow(question) {
+    const res = ensureSuccess(await request.post('/api/chat/workflow/ask', { question }))
+    const data = res.data || {}
+    return {
+        question: data.question ?? question,
+        intent: data.intent ?? '',
+        steps: Array.isArray(data.steps) ? data.steps : [],
+        answer: data.answer ?? ''
+    }
+}
+
+/**
+ * Spring AI Alibaba Graph 版多步骤编排
+ */
+export async function askWorkflowGraph(question) {
+  const res = ensureSuccess(await request.post('/api/chat/workflow/graph/ask', { question }))
   const data = res.data || {}
   return {
-    conversationId: data.conversationId ?? conversationId ?? '',
     question: data.question ?? question,
+    intent: data.intent ?? '',
+    steps: Array.isArray(data.steps) ? data.steps : [],
     answer: data.answer ?? ''
   }
 }

@@ -75,6 +75,18 @@ const routes = [
         name: 'AgentRag',
         component: () => import('@/views/agent/AgentRag.vue'),
         meta: { title: '知识库问答' }
+      },
+      {
+        path: 'workflow',
+        name: 'AgentWorkflow',
+        component: () => import('@/views/agent/AgentWorkflow.vue'),
+        meta: { title: '多步编排' }
+      },
+      {
+        path: 'workflow-graph',
+        name: 'AgentWorkflowGraph',
+        component: () => import('@/views/agent/AgentWorkflowGraph.vue'),
+        meta: { title: 'Graph 编排' }
       }
     ]
   },
