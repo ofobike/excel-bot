@@ -12,8 +12,18 @@
         <h3 class="section-title">1. 上传知识库文档</h3>
 
         <div class="upload-row">
-          <input type="file" accept=".md,.markdown,.txt,.pdf,.doc,.docx" :disabled="uploading" @change="onFileChange" />
-          <button type="button" class="btn primary" :disabled="uploading || !selectedFile" @click="handleUpload">
+          <input
+            type="file"
+            accept=".md,.markdown,.txt,.pdf,.doc,.docx"
+            :disabled="uploading"
+            @change="onFileChange"
+          />
+          <button
+            type="button"
+            class="btn primary"
+            :disabled="uploading || !selectedFile"
+            @click="handleUpload"
+          >
             {{ uploading ? '上传中…' : '上传并入库' }}
           </button>
         </div>
@@ -34,19 +44,81 @@
         </div>
       </div>
 
-      <!-- 2. 提问 -->
+      <!-- 2. 知识库文档列表 -->
       <div class="section">
-        <h3 class="section-title">2. 提问</h3>
+        <div class="section-head">
+          <h3 class="section-title">2. 知识库文档（{{ documents.length }}）</h3>
+          <button
+            type="button"
+            class="btn secondary"
+            :disabled="docsLoading"
+            @click="loadDocuments"
+          >
+            {{ docsLoading ? '刷新中…' : '刷新' }}
+          </button>
+        </div>
 
-        <textarea v-model="question" rows="3" placeholder="例如：Spring AI 多轮会话记忆是怎么实现的？" :disabled="querying"
-          @keydown.enter.exact.prevent="handleQuery"></textarea>
+        <div v-if="docsError || deleteError" class="error-panel" role="alert">
+          <span>{{ docsError || deleteError }}</span>
+          <button type="button" class="retry-btn" :disabled="docsLoading" @click="retryLoadDocuments">
+            重试
+          </button>
+        </div>
+
+        <div v-if="docsLoading && documents.length === 0" class="state-panel">
+          正在加载文档列表…
+        </div>
+        <p v-else-if="documents.length === 0" class="empty">暂无文档，请先上传</p>
+
+        <div v-else class="doc-list">
+          <div v-for="doc in documents" :key="doc.title" class="doc-item">
+            <div class="doc-info">
+              <strong class="doc-title">{{ doc.title }}</strong>
+              <span class="doc-meta">
+                {{ doc.chunks }} 个切片 · hash {{ doc.contentHash.slice(0, 8) }}…
+              </span>
+            </div>
+            <button
+              type="button"
+              class="btn danger"
+              :disabled="deleting && deletingTitle === doc.title"
+              @click="handleDelete(doc.title)"
+            >
+              {{ deleting && deletingTitle === doc.title ? '删除中…' : '删除' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 提问 -->
+      <div class="section">
+        <h3 class="section-title">3. 提问</h3>
+
+        <textarea
+          v-model="question"
+          rows="3"
+          placeholder="例如：Spring AI 多轮会话记忆是怎么实现的？"
+          :disabled="querying"
+          @keydown.enter.exact.prevent="handleQuery"
+        ></textarea>
 
         <div class="query-row">
           <label class="topk-label">
             topK
-            <input v-model.number="topK" type="number" min="1" max="20" :disabled="querying" />
+            <input
+              v-model.number="topK"
+              type="number"
+              min="1"
+              max="20"
+              :disabled="querying"
+            />
           </label>
-          <button type="button" class="btn primary" :disabled="querying || !question.trim()" @click="handleQuery">
+          <button
+            type="button"
+            class="btn primary"
+            :disabled="querying || !question.trim()"
+            @click="handleQuery"
+          >
             {{ querying ? '检索中…' : '提问' }}
           </button>
         </div>
@@ -59,7 +131,7 @@
         </div>
       </div>
 
-      <!-- 3. 回答与来源 -->
+      <!-- 4. 回答与来源 -->
       <div v-if="querying" class="state-panel">正在检索知识库并生成回答…</div>
 
       <div v-else-if="result" class="section result-section">
@@ -71,7 +143,11 @@
           未检索到知识库来源（可能是知识库外问题，走了兜底）
         </p>
         <div v-else class="source-list">
-          <div v-for="(source, index) in result.sources" :key="source.chunkId || index" class="source-card">
+          <div
+            v-for="(source, index) in result.sources"
+            :key="source.chunkId || index"
+            class="source-card"
+          >
             <div class="source-head">
               <strong>{{ source.title }}</strong>
               <span class="score">{{ formatScore(source.score) }}</span>
@@ -88,14 +164,25 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { uploadRagDocument, queryRag } from '@/api/agent'
+import { ref, onMounted } from 'vue'
+import {
+  uploadRagDocument,
+  queryRag,
+  getRagDocuments,
+  deleteRagDocument
+} from '@/api/agent'
 import { useAsyncData } from '@/composables/useAsyncData'
 
+// ===== 上传状态 =====
 const selectedFile = ref(null)
 const uploadProgress = ref(0)
 const uploadMessage = ref('')
 
+// ===== 文档列表状态 =====
+const documents = ref([])
+const deletingTitle = ref('')
+
+// ===== 问答状态 =====
 const question = ref('')
 const topK = ref(4)
 const result = ref(null)
@@ -113,12 +200,37 @@ const {
   execute: executeQuery
 } = useAsyncData(queryRag)
 
+const {
+  loading: docsLoading,
+  error: docsError,
+  execute: executeLoadDocs
+} = useAsyncData(getRagDocuments)
+
+const {
+  loading: deleting,
+  error: deleteError,
+  execute: executeDeleteDoc,
+  reset: resetDelete
+} = useAsyncData(deleteRagDocument)
+
 function onFileChange(event) {
   const file = event.target.files && event.target.files[0]
   selectedFile.value = file || null
   uploadMessage.value = ''
   uploadProgress.value = 0
   resetUpload()
+}
+
+async function loadDocuments() {
+  const list = await executeLoadDocs()
+  if (list) {
+    documents.value = list
+  }
+}
+
+async function retryLoadDocuments() {
+  resetDelete()
+  await loadDocuments()
 }
 
 async function handleUpload() {
@@ -135,6 +247,25 @@ async function handleUpload() {
     uploadMessage.value = data.skipped
       ? `文档内容未变化，已跳过入库（${data.chunks} 个切片）`
       : `上传成功：${data.title}，共 ${data.chunks} 个切片`
+    await loadDocuments()
+  }
+}
+
+async function handleDelete(title) {
+  if (deleting.value) return
+  if (!window.confirm(`确定删除文档「${title}」及其全部向量吗？`)) return
+
+  resetDelete()
+  deletingTitle.value = title
+  const ok = await executeDeleteDoc(title)
+  deletingTitle.value = ''
+
+  if (ok) {
+    await loadDocuments()
+    // 如果当前回答引用的是被删文档，清空结果，避免展示过期来源
+    if (result.value && result.value.sources.some(source => source.title === title)) {
+      result.value = null
+    }
   }
 }
 
@@ -152,6 +283,8 @@ async function handleQuery() {
 function formatScore(score) {
   return typeof score === 'number' ? score.toFixed(4) : '—'
 }
+
+onMounted(loadDocuments)
 </script>
 
 <style scoped>
@@ -191,6 +324,18 @@ function formatScore(score) {
 
 .section {
   margin-bottom: 22px;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.section-head .section-title {
+  margin: 0;
 }
 
 .section-title {
@@ -261,6 +406,18 @@ textarea:focus {
   background: linear-gradient(135deg, #5856d6 0%, #af52de 100%);
 }
 
+.btn.secondary {
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #fff;
+  color: #3a3a3c;
+}
+
+.btn.danger {
+  border: 1px solid rgba(255, 59, 48, 0.25);
+  background: rgba(255, 59, 48, 0.06);
+  color: #c62828;
+}
+
 .btn:disabled {
   opacity: .5;
   cursor: not-allowed;
@@ -317,6 +474,40 @@ textarea:focus {
   font-size: 13px;
   text-align: center;
   margin-bottom: 18px;
+}
+
+.doc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.doc-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f2f2f7;
+}
+
+.doc-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.doc-title {
+  font-size: 13px;
+  color: #1c1c1e;
+  word-break: break-all;
+}
+
+.doc-meta {
+  font-size: 12px;
+  color: #8e8e93;
 }
 
 .result-section {
@@ -386,6 +577,10 @@ textarea:focus {
 @media (max-width: 640px) {
   .rag-card {
     padding: 20px 18px;
+  }
+
+  .doc-item {
+    align-items: flex-start;
   }
 }
 </style>

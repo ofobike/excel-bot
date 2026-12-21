@@ -127,31 +127,31 @@ export function buildAgentStreamUrl(question) {
  * 结构化输出：抽取单个人物信息（ChatClient.entity）
  */
 export async function extractPerson(question) {
-  const res = ensureSuccess(
-    await request.post('/api/chat/structured/person', { question })
-  )
-  return res.data
+    const res = ensureSuccess(
+        await request.post('/api/chat/structured/person', { question })
+    )
+    return res.data
 }
 
 /**
  * 结构化输出：抽取多个人物信息（ParameterizedTypeReference<List<...>>）
  */
 export async function extractPersons(question) {
-  const res = ensureSuccess(
-    await request.post('/api/chat/structured/persons', { question })
-  )
-  const list = Array.isArray(res.data) ? res.data : []
-  return list
+    const res = ensureSuccess(
+        await request.post('/api/chat/structured/persons', { question })
+    )
+    const list = Array.isArray(res.data) ? res.data : []
+    return list
 }
 
 /**
  * 结构化输出：手动 BeanOutputConverter 示例
  */
 export async function extractPersonManual(question) {
-  const res = ensureSuccess(
-    await request.post('/api/chat/structured/person/manual', { question })
-  )
-  return res.data
+    const res = ensureSuccess(
+        await request.post('/api/chat/structured/person/manual', { question })
+    )
+    return res.data
 }
 
 
@@ -159,15 +159,15 @@ export async function extractPersonManual(question) {
  * 查询 AI Token 用量统计（后端内存累计，重启会清零）
  */
 export async function getChatUsage() {
-  const res = ensureSuccess(await request.get('/api/chat/usage'))
-  const data = res.data || {}
-  return {
-    requests: data.requests ?? 0,
-    promptTokens: data.promptTokens ?? 0,
-    completionTokens: data.completionTokens ?? 0,
-    totalTokens: data.totalTokens ?? 0,
-    sceneTotalTokens: data.sceneTotalTokens ?? {}
-  }
+    const res = ensureSuccess(await request.get('/api/chat/usage'))
+    const data = res.data || {}
+    return {
+        requests: data.requests ?? 0,
+        promptTokens: data.promptTokens ?? 0,
+        completionTokens: data.completionTokens ?? 0,
+        totalTokens: data.totalTokens ?? 0,
+        sceneTotalTokens: data.sceneTotalTokens ?? {}
+    }
 }
 /**
  * 上传知识库文档（multipart/form-data，字段名 file）
@@ -175,16 +175,16 @@ export async function getChatUsage() {
  * @param {(percent: number) => void} [onProgress] 上传进度回调 0~100
  */
 export async function uploadRagDocument(file, onProgress) {
-  const formData = new FormData()
-  formData.append('file', file)
-  const res = ensureSuccess(
-    await request.upload('/api/rag/upload', formData, onProgress)
-  )
-  return {
-    title: res.data?.title ?? file.name,
-    chunks: res.data?.chunks ?? 0,
-    skipped: Boolean(res.data?.skipped)
-  }
+    const formData = new FormData()
+    formData.append('file', file)
+    const res = ensureSuccess(
+        await request.upload('/api/rag/upload', formData, onProgress)
+    )
+    return {
+        title: res.data?.title ?? file.name,
+        chunks: res.data?.chunks ?? 0,
+        skipped: Boolean(res.data?.skipped)
+    }
 }
 /**
  * RAG 检索问答
@@ -192,15 +192,37 @@ export async function uploadRagDocument(file, onProgress) {
  * @param {number} [topK] 可选，检索返回条数，不传用后端默认配置
  */
 export async function queryRag(question, topK) {
-  const body = { question }
-  if (topK) {
-    body.topK = Number(topK)
-  }
-  const res = ensureSuccess(await request.post('/api/rag/query', body))
-  const data = res.data || {}
-  return {
-    question: data.question ?? question,
-    answer: data.answer ?? '',
-    sources: Array.isArray(data.sources) ? data.sources : []
-  }
+    const body = { question }
+    if (topK) {
+        body.topK = Number(topK)
+    }
+    const res = ensureSuccess(await request.post('/api/rag/query', body))
+    const data = res.data || {}
+    return {
+        question: data.question ?? question,
+        answer: data.answer ?? '',
+        sources: Array.isArray(data.sources) ? data.sources : []
+    }
+}
+
+/**
+ * 获取知识库文档列表
+ */
+export async function getRagDocuments() {
+    const res = ensureSuccess(await request.get('/api/rag/documents'))
+    const list = Array.isArray(res.data) ? res.data : []
+    return list.map(item => ({
+        title: item.title ?? '',
+        contentHash: item.contentHash ?? '',
+        chunks: Number(item.chunks ?? 0)
+    }))
+}
+
+/**
+ * 按 title 删除知识库文档（Milvus 向量 + Redis 注册表）
+ */
+export async function deleteRagDocument(title) {
+    const res = await request.delete('/api/rag/documents', { title })
+    ensureSuccess(res)
+    return true
 }
