@@ -197,7 +197,8 @@ const menuGroups = [
   {
     title: '知识库',
     items: [
-      { name: 'AgentRag', label: '知识库问答', icon: 'book' }
+      { name: 'AgentRag', label: '知识库问答', icon: 'book' },
+      { name: 'AgentRagVersion', label: '版本化知识库', icon: 'code' }
     ]
   },
   {

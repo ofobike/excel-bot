@@ -77,6 +77,12 @@ const routes = [
         meta: { title: '知识库问答' }
       },
       {
+        path: 'rag-version',
+        name: 'AgentRagVersion',
+        component: () => import('@/views/agent/AgentRagVersion.vue'),
+        meta: { title: '版本化知识库' }
+      },
+      {
         path: 'workflow',
         name: 'AgentWorkflow',
         component: () => import('@/views/agent/AgentWorkflow.vue'),
