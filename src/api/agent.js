@@ -169,6 +169,52 @@ export async function getChatUsage() {
         sceneTotalTokens: data.sceneTotalTokens ?? {}
     }
 }
+function toMetricNumber(value) {
+    const num = Number(value)
+    return Number.isFinite(num) ? num : 0
+}
+
+function toMetricCountMap(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return {}
+    }
+    return Object.entries(value).reduce((acc, [key, count]) => {
+        acc[key] = toMetricNumber(count)
+        return acc
+    }, {})
+}
+
+/**
+ * 查询 AI 可观测指标（后端内存累计，重启会清零）
+ * 包含 AI 调用、错误/耗时、场景分布、RAG 命中/兜底、工具调用、Token 用量
+ */
+export async function getAiMetrics() {
+    const res = ensureSuccess(await request.get('/api/chat/metrics'))
+    const data = res.data && typeof res.data === 'object' ? res.data : {}
+    const token = data.tokenUsage && typeof data.tokenUsage === 'object' ? data.tokenUsage : {}
+    return {
+        aiCalls: toMetricNumber(data.aiCalls),
+        aiErrors: toMetricNumber(data.aiErrors),
+        avgAiLatencyMs: toMetricNumber(data.avgAiLatencyMs),
+        sceneCalls: toMetricCountMap(data.sceneCalls),
+        ragQueries: toMetricNumber(data.ragQueries),
+        ragHits: toMetricNumber(data.ragHits),
+        ragFallbacks: toMetricNumber(data.ragFallbacks),
+        avgRagSearchMs: toMetricNumber(data.avgRagSearchMs),
+        avgRagLlmMs: toMetricNumber(data.avgRagLlmMs),
+        toolCalls: toMetricNumber(data.toolCalls),
+        toolErrors: toMetricNumber(data.toolErrors),
+        avgToolLatencyMs: toMetricNumber(data.avgToolLatencyMs),
+        toolCallsByName: toMetricCountMap(data.toolCallsByName),
+        tokenUsage: {
+            requests: toMetricNumber(token.requests),
+            promptTokens: toMetricNumber(token.promptTokens),
+            completionTokens: toMetricNumber(token.completionTokens),
+            totalTokens: toMetricNumber(token.totalTokens),
+            sceneTotalTokens: toMetricCountMap(token.sceneTotalTokens)
+        }
+    }
+}
 /**
  * 上传知识库文档（multipart/form-data，字段名 file）
  * @param {File} file 选中的 md/txt 文件

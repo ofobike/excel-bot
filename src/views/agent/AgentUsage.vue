@@ -4,7 +4,7 @@
       <div class="head">
         <div>
           <p class="eyebrow">Agent · 用量统计</p>
-          <h2>Token 用量监控</h2>
+          <h2>AI 可观测与 Token 用量</h2>
           <p class="subtitle">后端内存累计，重启服务后清零</p>
         </div>
         <button
@@ -24,25 +24,111 @@
         </button>
       </div>
 
-      <div v-if="loading && !usage" class="state-panel">正在加载用量数据…</div>
+      <div v-if="loading && !snapshot" class="state-panel">正在加载用量数据…</div>
 
-      <template v-else-if="usage">
+      <template v-else-if="snapshot">
+        <h3 class="section-title">AI 调用概览</h3>
+        <div class="stat-grid">
+          <div class="stat-item">
+            <span class="stat-label">AI 调用次数</span>
+            <strong class="stat-value">{{ formatNumber(metrics.aiCalls) }}</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">AI 错误数</span>
+            <strong class="stat-value">{{ formatNumber(metrics.aiErrors) }}</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">平均 AI 耗时 (ms)</span>
+            <strong class="stat-value">{{ formatLatency(metrics.avgAiLatencyMs) }}</strong>
+          </div>
+          <div class="stat-item highlight">
+            <span class="stat-label">工具调用次数</span>
+            <strong class="stat-value">{{ formatNumber(metrics.toolCalls) }}</strong>
+            <span class="stat-sub">
+              工具错误 {{ formatNumber(metrics.toolErrors) }} · 平均 {{ formatLatency(metrics.avgToolLatencyMs) }} ms
+            </span>
+          </div>
+        </div>
+
+        <h3 class="section-title">RAG 检索指标</h3>
+        <div class="stat-grid rag-grid">
+          <div class="stat-item">
+            <span class="stat-label">查询次数</span>
+            <strong class="stat-value">{{ formatNumber(metrics.ragQueries) }}</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">命中次数</span>
+            <strong class="stat-value">{{ formatNumber(metrics.ragHits) }}</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">兜底次数</span>
+            <strong class="stat-value">{{ formatNumber(metrics.ragFallbacks) }}</strong>
+          </div>
+          <div class="stat-item highlight">
+            <span class="stat-label">命中率</span>
+            <strong class="stat-value">{{ ragHitRate }}</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">平均检索耗时 (ms)</span>
+            <strong class="stat-value">{{ formatLatency(metrics.avgRagSearchMs) }}</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">平均 LLM 耗时 (ms)</span>
+            <strong class="stat-value">{{ formatLatency(metrics.avgRagLlmMs) }}</strong>
+          </div>
+        </div>
+
+        <h3 class="section-title">场景调用分布</h3>
+        <div v-if="sceneCallList.length === 0" class="empty">暂无数据</div>
+        <table v-else class="scene-table">
+          <thead>
+            <tr>
+              <th>场景</th>
+              <th>调用次数</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in sceneCallList" :key="item.scene">
+              <td>{{ sceneLabel(item.scene) }}</td>
+              <td>{{ formatNumber(item.count) }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="section-title">工具调用分布</h3>
+        <div v-if="toolCallList.length === 0" class="empty">暂无数据</div>
+        <table v-else class="scene-table">
+          <thead>
+            <tr>
+              <th>工具名</th>
+              <th>调用次数</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in toolCallList" :key="item.name">
+              <td>{{ item.name }}</td>
+              <td>{{ formatNumber(item.count) }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="section-title">Token 用量</h3>
         <div class="stat-grid">
           <div class="stat-item">
             <span class="stat-label">请求次数</span>
-            <strong class="stat-value">{{ formatNumber(usage.requests) }}</strong>
+            <strong class="stat-value">{{ formatNumber(tokenUsage.requests) }}</strong>
           </div>
           <div class="stat-item">
             <span class="stat-label">输入 Token</span>
-            <strong class="stat-value">{{ formatNumber(usage.promptTokens) }}</strong>
+            <strong class="stat-value">{{ formatNumber(tokenUsage.promptTokens) }}</strong>
           </div>
           <div class="stat-item">
             <span class="stat-label">输出 Token</span>
-            <strong class="stat-value">{{ formatNumber(usage.completionTokens) }}</strong>
+            <strong class="stat-value">{{ formatNumber(tokenUsage.completionTokens) }}</strong>
           </div>
           <div class="stat-item highlight">
             <span class="stat-label">总 Token</span>
-            <strong class="stat-value">{{ formatNumber(usage.totalTokens) }}</strong>
+            <strong class="stat-value">{{ formatNumber(tokenUsage.totalTokens) }}</strong>
           </div>
         </div>
 
@@ -73,20 +159,32 @@
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import { getChatUsage } from '@/api/agent'
+import { getChatUsage, getAiMetrics } from '@/api/agent'
 import { useAsyncData } from '@/composables/useAsyncData'
 
 const lastUpdated = ref('')
 let timer = null
 
-const { data: usage, loading, error, execute } = useAsyncData(getChatUsage)
+async function fetchUsageOverview() {
+  const [usage, metrics] = await Promise.all([getChatUsage(), getAiMetrics()])
+  return { usage, metrics }
+}
+
+const { data: snapshot, loading, error, execute } = useAsyncData(fetchUsageOverview)
+
+const metrics = computed(() => snapshot.value?.metrics || {})
+const tokenUsage = computed(() => metrics.value.tokenUsage || {})
 
 const SCENE_LABELS = {
   chat: '单轮问答',
   session: '多轮问答',
   stream: '单轮流式',
   'session-stream': '多轮流式',
-  structured: '结构化输出'
+  structured: '结构化输出',
+  tools: '工具调用',
+  advisors: 'Advisor 组合',
+  rag: 'RAG 检索',
+  mcp: 'MCP 调用'
 }
 
 function sceneLabel(scene) {
@@ -97,10 +195,47 @@ function formatNumber(value) {
   return Number(value || 0).toLocaleString('zh-CN')
 }
 
+function formatLatency(value) {
+  const num = Number(value)
+  if (!Number.isFinite(num)) return '0'
+  return (Math.round(num * 10) / 10).toLocaleString('zh-CN')
+}
+
+function buildCountList(map) {
+  if (!map || typeof map !== 'object') return []
+  return Object.entries(map)
+    .map(([name, count]) => ({
+      name,
+      count: Number(count) || 0
+    }))
+    .sort((a, b) => b.count - a.count)
+}
+
+const sceneCallList = computed(() =>
+  buildCountList(metrics.value.sceneCalls).map(item => ({
+    scene: item.name,
+    count: item.count
+  }))
+)
+
+const toolCallList = computed(() =>
+  buildCountList(metrics.value.toolCallsByName).map(item => ({
+    name: item.name,
+    count: item.count
+  }))
+)
+
+const ragHitRate = computed(() => {
+  const queries = Number(metrics.value.ragQueries) || 0
+  const hits = Number(metrics.value.ragHits) || 0
+  if (queries <= 0) return '0%'
+  return `${Math.round((hits * 100) / queries)}%`
+})
+
 const sceneList = computed(() => {
-  if (!usage.value) return []
-  const map = usage.value.sceneTotalTokens || {}
-  const total = usage.value.totalTokens || 0
+  if (!snapshot.value) return []
+  const map = tokenUsage.value.sceneTotalTokens || {}
+  const total = Number(tokenUsage.value.totalTokens) || 0
   return Object.entries(map)
     .map(([scene, tokens]) => ({
       scene,
@@ -200,6 +335,10 @@ onBeforeUnmount(() => {
   margin-bottom: 22px;
 }
 
+.rag-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .stat-item {
   padding: 14px 16px;
   border-radius: 14px;
@@ -223,10 +362,19 @@ onBeforeUnmount(() => {
   color: #1c1c1e;
 }
 
+.stat-sub {
+  font-size: 12px;
+  color: #8e8e93;
+}
+
 .section-title {
-  margin: 0 0 10px;
+  margin: 22px 0 10px;
   font-size: 15px;
   color: #1c1c1e;
+}
+
+.section-title:first-of-type {
+  margin-top: 0;
 }
 
 .scene-table {
@@ -288,7 +436,8 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 640px) {
-  .stat-grid {
+  .stat-grid,
+  .rag-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
