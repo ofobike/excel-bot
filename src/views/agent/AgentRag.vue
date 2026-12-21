@@ -12,18 +12,8 @@
         <h3 class="section-title">1. 上传知识库文档</h3>
 
         <div class="upload-row">
-          <input
-            type="file"
-            accept=".md,.markdown,.txt"
-            :disabled="uploading"
-            @change="onFileChange"
-          />
-          <button
-            type="button"
-            class="btn primary"
-            :disabled="uploading || !selectedFile"
-            @click="handleUpload"
-          >
+          <input type="file" accept=".md,.markdown,.txt,.pdf,.doc,.docx" :disabled="uploading" @change="onFileChange" />
+          <button type="button" class="btn primary" :disabled="uploading || !selectedFile" @click="handleUpload">
             {{ uploading ? '上传中…' : '上传并入库' }}
           </button>
         </div>
@@ -48,31 +38,15 @@
       <div class="section">
         <h3 class="section-title">2. 提问</h3>
 
-        <textarea
-          v-model="question"
-          rows="3"
-          placeholder="例如：Spring AI 多轮会话记忆是怎么实现的？"
-          :disabled="querying"
-          @keydown.enter.exact.prevent="handleQuery"
-        ></textarea>
+        <textarea v-model="question" rows="3" placeholder="例如：Spring AI 多轮会话记忆是怎么实现的？" :disabled="querying"
+          @keydown.enter.exact.prevent="handleQuery"></textarea>
 
         <div class="query-row">
           <label class="topk-label">
             topK
-            <input
-              v-model.number="topK"
-              type="number"
-              min="1"
-              max="20"
-              :disabled="querying"
-            />
+            <input v-model.number="topK" type="number" min="1" max="20" :disabled="querying" />
           </label>
-          <button
-            type="button"
-            class="btn primary"
-            :disabled="querying || !question.trim()"
-            @click="handleQuery"
-          >
+          <button type="button" class="btn primary" :disabled="querying || !question.trim()" @click="handleQuery">
             {{ querying ? '检索中…' : '提问' }}
           </button>
         </div>
@@ -97,11 +71,7 @@
           未检索到知识库来源（可能是知识库外问题，走了兜底）
         </p>
         <div v-else class="source-list">
-          <div
-            v-for="(source, index) in result.sources"
-            :key="source.chunkId || index"
-            class="source-card"
-          >
+          <div v-for="(source, index) in result.sources" :key="source.chunkId || index" class="source-card">
             <div class="source-head">
               <strong>{{ source.title }}</strong>
               <span class="score">{{ formatScore(source.score) }}</span>
