@@ -6,7 +6,7 @@
           <p class="eyebrow">Agent · 护栏状态</p>
           <h2>AI 成本与稳定性护栏</h2>
           <p class="subtitle">
-            当前为功能 1+2+3：uid 上下文 + Redis 回答缓存 + Redis 令牌桶限流，缓存与令牌桶均带 TTL 自愈；每日预算为后续功能预留。
+            当前为功能 1~5：uid 上下文 + Redis 回答缓存 + Redis 令牌桶限流 + 按用户日预算账本 + 异常人话兜底；缓存、令牌桶与预算账本均带 TTL 自愈。
           </p>
         </div>
         <button
@@ -39,7 +39,7 @@
         </div>
       </div>
       <p class="hint">
-        点击「切换/生成新 uid」会写入新的 agent_uid 并重新加载状态；不同 uid 的缓存 key 与令牌桶 key 相互隔离，可用于验证缓存互不命中、限流互不影响。
+        点击「切换/生成新 uid」会写入新的 agent_uid 并重新加载状态；不同 uid 的缓存 key、令牌桶 key 与预算账本 key 相互隔离，可用于验证缓存互不命中、限流与预算互不影响。
       </p>
 
       <!-- 状态错误/加载 -->
@@ -82,12 +82,28 @@
               {{ status.redisOk ? '正常' : '异常' }}
             </strong>
           </div>
+          <div class="stat-item" :class="status.budgetEnabled ? 'highlight' : ''">
+            <span class="stat-label">每日预算开关</span>
+            <strong class="stat-value" :class="status.budgetEnabled ? 'ok' : 'off'">
+              {{ status.budgetEnabled ? '已开启' : '已关闭' }}
+            </strong>
+          </div>
           <div class="stat-item">
-            <span class="stat-label">今日预算（Token）</span>
+            <span class="stat-label">今日预算（已用 / 上限）</span>
             <strong class="stat-value">
               {{ formatNumber(status.todayBudgetUsed) }} / {{ formatNumber(status.dailyBudgetTokens) }}
             </strong>
-            <span class="stat-sub">预留能力，仅展示配置</span>
+            <span class="stat-sub">按 Asia/Shanghai 自然日累计（Token）</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">今日预算剩余（Token）</span>
+            <strong class="stat-value">{{ formatNumber(status.todayBudgetRemaining) }}</strong>
+            <span class="stat-sub">上限 - 今日已用</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">预算账本 TTL</span>
+            <strong class="stat-value">{{ formatBudgetTtlDays(status.budgetTtlSeconds) }} 天</strong>
+            <span class="stat-sub">{{ formatNumber(status.budgetTtlSeconds) }} 秒 · TTL 自愈</span>
           </div>
           <div class="stat-item" :class="status.rateLimitEnabled ? 'highlight' : ''">
             <span class="stat-label">令牌桶限流</span>
@@ -117,6 +133,12 @@
             <strong v-else class="stat-value">—</strong>
           </div>
         </div>
+
+        <p class="hint budget-hint">
+          今日预算账本 key：<code>{{ status.budgetKey || '—' }}</code>。
+          可在 Nacos 调小 <code>app.ai.guard.daily-budget-tokens</code>（如 500 / 1000）测试预算闸，后端日志观察
+          <code>[AI_GUARD] budget=record/denied</code>；额度耗尽后再次提问，错误面板会显示后端人话文案「今日 AI 使用额度已用完，请明天再试」。
+        </p>
 
         <h3 class="section-title">示例缓存 key（{{ status.sampleCacheKeys.length }}）</h3>
         <p v-if="status.sampleCacheKeys.length === 0" class="empty">
@@ -170,6 +192,19 @@
               <td><code>{{ status.budgetKey || '—' }}</code></td>
             </tr>
             <tr>
+              <th>预算场景（budgetScenes）</th>
+              <td>
+                <span v-if="status.budgetScenes.length === 0">—</span>
+                <span v-else class="tag-list">
+                  <span v-for="scene in status.budgetScenes" :key="scene" class="scene-tag">{{ scene }}</span>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <th>预算账本 TTL（budgetTtlSeconds）</th>
+              <td><code>{{ formatNumber(status.budgetTtlSeconds) }} 秒（{{ formatBudgetTtlDays(status.budgetTtlSeconds) }} 天）</code></td>
+            </tr>
+            <tr>
               <th>服务端时间（serverTime）</th>
               <td><code>{{ status.serverTime || '—' }}</code></td>
             </tr>
@@ -183,7 +218,7 @@
       <div class="section ask-section">
         <h3 class="section-title">单轮问答缓存测试</h3>
         <p class="hint">
-          连续点击两次「发送」对比每次耗时：第一次 cache=miss（调用模型，较慢，消耗 1 个令牌），第二次 cache=hit（命中 Redis，明显更快，不消耗令牌）；也可在
+          连续点击两次「发送」对比每次耗时：第一次 cache=miss（调用模型，较慢，消耗 1 个令牌并累加当日预算），第二次 cache=hit（命中 Redis，明显更快，不消耗令牌、不扣预算）；也可在
           <code>后端日志</code> 中查看 <code>[AI_GUARD] cache=hit/miss</code>。
         </p>
 
@@ -240,7 +275,8 @@
         <p class="hint">
           每次点击都会在问题末尾追加 <code>#时间戳</code> 绕过回答缓存，直接消耗当前 uid 在 <code>chat</code> 场景的 1 个令牌；
           连续发送直到剩余令牌耗尽会触发限流，错误面板显示后端返回的「请求过于频繁，请稍后再试」。
-          可在后端日志中观察 <code>[AI_GUARD] rate=allow/limited scene=chat uid=... remaining=... capacity=...</code>。
+          可在后端日志中观察 <code>[AI_GUARD] rate=allow/limited scene=chat uid=... remaining=... capacity=...</code>；
+          若当日预算已耗尽，错误面板会显示「今日 AI 使用额度已用完，请明天再试」，模型异常时显示后端人话兜底文案。
         </p>
 
         <textarea
@@ -369,6 +405,13 @@ const rateBucketEntries = computed(() => {
 
 function formatNumber(value) {
   return Number(value || 0).toLocaleString('zh-CN')
+}
+
+function formatBudgetTtlDays(value) {
+  const seconds = Number(value)
+  if (!Number.isFinite(seconds) || seconds <= 0) return '0'
+  const days = seconds / 86400
+  return Number.isInteger(days) ? String(days) : days.toFixed(2)
 }
 
 async function loadStatus() {

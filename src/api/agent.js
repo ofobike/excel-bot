@@ -400,7 +400,7 @@ function toRateBucketMap(value) {
 
 /**
  * 查询 AI 成本与稳定性护栏状态
- * （uid 上下文 + Redis 回答缓存 + Redis 令牌桶限流 + 预留每日预算）
+ * （uid 上下文 + Redis 回答缓存 + Redis 令牌桶限流 + 日预算账本 + 异常人话兜底）
  * 请求头 X-User-Id 由请求拦截器统一携带
  */
 export async function getAiGuardStatus() {
@@ -415,6 +415,11 @@ export async function getAiGuardStatus() {
     cacheScenes: Array.isArray(data.cacheScenes) ? data.cacheScenes.map(item => String(item)) : [],
     userIdHeader: data.userIdHeader ?? '',
     dailyBudgetTokens: toMetricNumber(data.dailyBudgetTokens),
+    // 功能 4：按用户日预算闸 + Redis 账本
+    budgetEnabled: Boolean(data.budgetEnabled),
+    budgetScenes: Array.isArray(data.budgetScenes) ? data.budgetScenes.map(item => String(item)) : [],
+    budgetTtlSeconds: toMetricNumber(data.budgetTtlSeconds),
+    todayBudgetRemaining: toMetricNumber(data.todayBudgetRemaining),
     rateCapacity: toMetricNumber(data.rateCapacity),
     rateRefillSeconds: toMetricNumber(data.rateRefillSeconds),
     // 功能 3：Redis 令牌桶限流
