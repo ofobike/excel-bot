@@ -17,6 +17,42 @@
 import axios from 'axios'
 import config from '@/config'
 
+// 前端用户标识（uid 上下文）在 localStorage 中的存储键
+const AGENT_UID_KEY = 'agent_uid'
+// localStorage 不可用时的内存兜底 uid
+let fallbackAgentUid = ''
+
+/**
+ * 生成新的前端 uid，形如 u + 时间戳(36进制) + 随机串
+ * @returns {string}
+ */
+export function generateAgentUid() {
+  const random = Math.random().toString(36).slice(2, 10)
+  return `u${Date.now().toString(36)}${random}`
+}
+
+/**
+ * 读取 localStorage 中的 agent_uid；不存在则生成并保存
+ * @returns {string} 当前 uid
+ */
+export function ensureAgentUid() {
+  try {
+    const existing = localStorage.getItem(AGENT_UID_KEY)
+    if (existing) {
+      return existing
+    }
+    const uid = generateAgentUid()
+    localStorage.setItem(AGENT_UID_KEY, uid)
+    return uid
+  } catch (e) {
+    // localStorage 不可用时退化为内存 uid，保证所有请求仍能携带同一个 X-User-Id
+    if (!fallbackAgentUid) {
+      fallbackAgentUid = generateAgentUid()
+    }
+    return fallbackAgentUid
+  }
+}
+
 /**
  * HTTP请求类
  * 封装了所有HTTP请求相关的方法和配置
@@ -61,6 +97,17 @@ class Request {
         // 如果存在token，添加到请求头中
         if (token) {
           config.headers.Authorization = `Bearer ${token}`
+        }
+
+        // 统一携带前端 uid（X-User-Id），若调用方已显式指定则不覆盖
+        if (!config.headers) {
+          config.headers = {}
+        }
+        const hasUserIdHeader = typeof config.headers.get === 'function'
+          ? config.headers.get('X-User-Id') !== undefined && config.headers.get('X-User-Id') !== null
+          : config.headers['X-User-Id'] !== undefined && config.headers['X-User-Id'] !== null
+        if (!hasUserIdHeader) {
+          config.headers['X-User-Id'] = ensureAgentUid()
         }
 
         // 开发环境下打印请求日志

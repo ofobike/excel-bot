@@ -206,7 +206,8 @@ const menuGroups = [
     items: [
       { name: 'AgentConfig', label: 'Nacos 配置', icon: 'config' },
       { name: 'AgentQuery', label: '数据查询', icon: 'search' },
-      { name: 'AgentUsage', label: '用量统计', icon: 'chart' }
+      { name: 'AgentUsage', label: '用量统计', icon: 'chart' },
+      { name: 'AgentGuard', label: '护栏状态', icon: 'code' }
     ]
   },
   {

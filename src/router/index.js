@@ -71,6 +71,12 @@ const routes = [
         meta: { title: '用量统计' }
       },
       {
+        path: 'guard',
+        name: 'AgentGuard',
+        component: () => import('@/views/agent/AgentGuard.vue'),
+        meta: { title: '护栏状态' }
+      },
+      {
         path: 'rag',
         name: 'AgentRag',
         component: () => import('@/views/agent/AgentRag.vue'),
