@@ -1,0 +1,139 @@
+import request from '@/utils/request'
+import config from '@/config'
+import { ensureSuccess, toMetricNumber, toMetricCountMap } from './shared'
+
+export async function askAgent(question) {
+    const res = await request.post('/api/chat/ask', { question })
+    if (!res || typeof res !== 'object') {
+        throw new Error('接口返回格式异常!')
+    }
+    if (res.success === false) {
+        throw new Error(res.message || '接口返回异常!')
+    }
+    const answer = res.data?.answer
+    if (!answer) {
+        throw new Error('接口返回数据异常!')
+    }
+    return {
+        question: res.data?.question ?? question,
+        answer
+    }
+}
+
+/**
+ * 多轮问答：conversationId 不传表示新会话
+ * @returns {{ conversationId: string, question: string, answer: string }}
+ */
+export async function askAgentInSession(question, conversationId) {
+    const body = conversationId ? { question, conversationId } : { question }
+    const res = ensureSuccess(await request.post('/api/chat/session/ask', body))
+    const data = res.data
+    if (!data?.answer) {
+        throw new Error('接口未返回 answer')
+    }
+    return {
+        conversationId: data.conversationId,
+        question: data.question ?? question,
+        answer: data.answer
+    }
+}
+
+/**
+ * 查询会话历史，返回统一的小写 role：user / assistant
+ */
+export async function getChatHistory(conversationId) {
+    const res = ensureSuccess(
+        await request.get('/api/chat/session/history', { conversationId })
+    )
+    const list = Array.isArray(res.data) ? res.data : []
+    return list.map(item => ({
+        role: String(item.role || '').toLowerCase() === 'user' ? 'user' : 'assistant',
+        content: item.content ?? ''
+    }))
+}
+
+/**
+ * 清空会话记忆
+ */
+export async function clearChatHistory(conversationId) {
+    ensureSuccess(
+        await request.delete('/api/chat/session/history', { conversationId })
+    )
+    return true
+}
+
+/**
+ * 构造多轮流式问答的 SSE 地址（EventSource 只支持 GET，因此参数拼接在查询串中）
+ * @param {string} question 本轮问题
+ * @param {string} [conversationId] 会话 ID，不传表示新会话
+ *
+ * API_BASE 取值见 @/config：
+ * - 开发环境默认 http://localhost:8088（直连后端）
+ * - 生产构建通过 VITE_API_BASE=（空）置空，走同源 /api（由 nginx 反向代理）
+ * - 兜底用 || ''，保证未配置时也能拼出同源相对地址
+ */
+export function buildAgentSessionStreamUrl(question, conversationId) {
+    const params = new URLSearchParams()
+    params.set('question', question)
+    if (conversationId) params.set('conversationId', conversationId)
+    const base = config.API_BASE || ''   // 生产同源为 ''，开发默认 http://localhost:8088
+    return `${base}/api/chat/session/stream?${params.toString()}`
+}
+
+/**
+ * 构造单轮流式问答的 SSE 地址（EventSource 只支持 GET）
+ * @param {string} question 本轮问题
+ */
+export function buildAgentStreamUrl(question) {
+    const params = new URLSearchParams({ question })
+    // 与 buildAgentSessionStreamUrl 一致：生产同源为 ''，开发默认 http://localhost:8088
+    const base = config.API_BASE || ''
+    return `${base}/api/chat/stream?${params.toString()}`
+}
+
+/**
+ * 查询 AI Token 用量统计（后端内存累计，重启会清零）
+ */
+export async function getChatUsage() {
+    const res = ensureSuccess(await request.get('/api/chat/usage'))
+    const data = res.data || {}
+    return {
+        requests: data.requests ?? 0,
+        promptTokens: data.promptTokens ?? 0,
+        completionTokens: data.completionTokens ?? 0,
+        totalTokens: data.totalTokens ?? 0,
+        sceneTotalTokens: data.sceneTotalTokens ?? {}
+    }
+}
+
+/**
+ * 查询 AI 可观测指标（后端内存累计，重启会清零）
+ * 包含 AI 调用、错误/耗时、场景分布、RAG 命中/兜底、工具调用、Token 用量
+ */
+export async function getAiMetrics() {
+    const res = ensureSuccess(await request.get('/api/chat/metrics'))
+    const data = res.data && typeof res.data === 'object' ? res.data : {}
+    const token = data.tokenUsage && typeof data.tokenUsage === 'object' ? data.tokenUsage : {}
+    return {
+        aiCalls: toMetricNumber(data.aiCalls),
+        aiErrors: toMetricNumber(data.aiErrors),
+        avgAiLatencyMs: toMetricNumber(data.avgAiLatencyMs),
+        sceneCalls: toMetricCountMap(data.sceneCalls),
+        ragQueries: toMetricNumber(data.ragQueries),
+        ragHits: toMetricNumber(data.ragHits),
+        ragFallbacks: toMetricNumber(data.ragFallbacks),
+        avgRagSearchMs: toMetricNumber(data.avgRagSearchMs),
+        avgRagLlmMs: toMetricNumber(data.avgRagLlmMs),
+        toolCalls: toMetricNumber(data.toolCalls),
+        toolErrors: toMetricNumber(data.toolErrors),
+        avgToolLatencyMs: toMetricNumber(data.avgToolLatencyMs),
+        toolCallsByName: toMetricCountMap(data.toolCallsByName),
+        tokenUsage: {
+            requests: toMetricNumber(token.requests),
+            promptTokens: toMetricNumber(token.promptTokens),
+            completionTokens: toMetricNumber(token.completionTokens),
+            totalTokens: toMetricNumber(token.totalTokens),
+            sceneTotalTokens: toMetricCountMap(token.sceneTotalTokens)
+        }
+    }
+}
