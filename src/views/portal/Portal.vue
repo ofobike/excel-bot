@@ -121,6 +121,59 @@
             </svg>
           </div>
         </router-link>
+
+        <router-link to="/langchain4j" class="entry-card agent-card">
+          <div class="card-top">
+               <div class="entry-icon agent-icon">
+                  <span>LangChain4J</span>
+               </div>
+               <div class="entry-status soon">
+                  <span class="status-dot"></span>
+                  开发中
+               </div>
+          </div>
+          <h2 class = "entry-title">LangChain4J</h2>
+          <p class="entry-desc">
+            基于 LangChain4J 的智能体能力，构建的对话与工具的调用能力入口
+          </p>
+          <div class="feature-tags">
+            <span>Java AI</span>
+            <span>多轮记忆</span>
+            <span>带联调</span>
+          </div>
+          <div class="entry-action agent-action">
+            <span>进入LangChain4j</span>
+            <span>-></span>
+          </div>
+
+        </router-link>
+        <!-- 卡片 4：预留模块 -->
+        <router-link to="/ai-lab" class="entry-card excel-card">
+          <div class="card-top">
+            <div class="entry-icon excel-icon">
+              <span>LAB</span>
+            </div>
+            <span class="entry-status dev">
+              <span class="status-dot"></span>
+              规划中
+            </span>
+          </div>
+
+          <h2 class="entry-title">AI 实验室</h2>
+          <p class="entry-desc">
+            预留的新功能模块入口，后续可按需扩展独立业务页面。
+          </p>
+
+          <div class="feature-tags">
+            <span>自定义</span>
+            <span>可扩展</span>
+          </div>
+
+          <div class="card-action excel-action">
+            <span>进入实验室</span>
+            <span>→</span>
+          </div>
+        </router-link>
       </section>
     </main>
 

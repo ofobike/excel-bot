@@ -29,6 +29,18 @@ const routes = [
     path: '/',
     component: () => import('@/layouts/MainLayout.vue'),
     children: excelRoutes
+  },
+    {
+    path: '/langchain4j',
+    component: () => import('@/layouts/LangChain4jLayout.vue'),
+    redirect: '/langchain4j/chat',
+    children: [
+      {
+        path: 'chat',
+        name: 'LangChainChat',
+        component: () => import('@/views/langchain4j/LangChainChat.vue')
+      }
+    ]
   }
 ]
 

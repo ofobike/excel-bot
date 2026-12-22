@@ -30,6 +30,10 @@
                 <button type="submit" class="send-btn" :disabled="loading || !question.trim()">
                     {{ loading ? '发送中…' : '发送' }}
                 </button>
+                <button type="button" class="clear-btn" :disabled="loading || messages.length === 0"
+                    @click="messages = []">
+                    清空
+                </button>
             </form>
         </section>
     </div>
@@ -228,6 +232,27 @@ function retry() {
 
 .send-btn:disabled {
     opacity: .5;
+    cursor: not-allowed;
+}
+
+.clear-btn {
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #3a3a3c;
+    background: #f2f2f7;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.clear-btn:hover:not(:disabled) {
+    background: #e5e5ea;
+}
+
+.clear-btn:disabled {
+    opacity: .45;
     cursor: not-allowed;
 }
 </style>
