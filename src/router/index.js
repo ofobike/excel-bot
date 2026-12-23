@@ -30,7 +30,7 @@ const routes = [
     component: () => import('@/layouts/MainLayout.vue'),
     children: excelRoutes
   },
-    {
+  {
     path: '/langchain4j',
     component: () => import('@/layouts/LangChain4jLayout.vue'),
     redirect: '/langchain4j/chat',
@@ -39,6 +39,31 @@ const routes = [
         path: 'chat',
         name: 'LangChainChat',
         component: () => import('@/views/langchain4j/LangChainChat.vue')
+      },
+      {
+        path: 'session',
+        name: 'LangChainSession',
+        component: () => import('@/views/langchain4j/LangChainSession.vue')
+      },
+      {
+        path: 'stream',
+        name: 'LangChainStream',
+        component: () => import('@/views/langchain4j/LangChainStream.vue')
+      },
+      {
+        path: 'tools',
+        name: 'LangChainTools',
+        component: () => import('@/views/langchain4j/LangChainTools.vue')
+      },
+      {
+        path: 'structured',
+        name: 'LangChainStructured',
+        component: () => import('@/views/langchain4j/LangChainStructured.vue')
+      },
+      {
+        path: 'advisors',
+        name: 'LangChainAdvisor',
+        component: () => import('@/views/langchain4j/LangChainAdvisor.vue')
       }
     ]
   }

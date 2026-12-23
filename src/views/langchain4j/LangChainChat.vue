@@ -27,7 +27,7 @@
 
       <!-- 4. 底部输入与操作区 -->
       <form class="composer" @submit.prevent="send">
-        <textarea v-model="question" rows="2" placeholder="输入问题，Enter 发送，Shift+Enter 换行"
+        <textarea v-model="question" rows="2" maxlength="2000" placeholder="输入问题，Enter 发送，Shift+Enter 换行"
           :disabled="loading" @keydown.enter.exact.prevent="send"></textarea>
         <button type="submit" class="send-btn" :disabled="loading || !question.trim()">
           {{ loading ? '发送中…' : '发送' }}
@@ -42,6 +42,7 @@
 </template>
 <script setup>
 import { ref, nextTick } from 'vue'
+import { askLc4j } from '@/api/modules/lc4j'
 import { useAsyncData } from '@/composables/useAsyncData'
 
 const question = ref('')
@@ -50,13 +51,8 @@ const messages = ref([])
 const lastQuestion = ref('')
 const messagesRef = ref(null)
 
-// TODO: 以后把这里换成真实的 LangChain4j 接口函数即可
-async function mockAsk(text) {
-  await new Promise(r => setTimeout(r, 500))
-  return { answer: `LangChain4j 模拟回复：${text}` }
-}
-
-const { loading, error, execute: executeAsk } = useAsyncData(mockAsk)
+// useAsyncData 统一管理 loading / error，并做防竞态处理
+const { loading, error, execute: executeAsk, reset } = useAsyncData(askLc4j)
 
 async function scrollToBottom() {
   await nextTick()
@@ -68,6 +64,8 @@ function clearMessages() {
   messages.value = []
   lastQuestion.value = ''
   question.value = ''
+  // reset 会清空 error 并让进行中的旧请求结果失效
+  reset()
 }
 
 
